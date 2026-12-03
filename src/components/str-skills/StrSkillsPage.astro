@@ -23,8 +23,10 @@ const repo = `${contacts.githubUrl}/str-skills`;
 const examples = `${repo}#what-the-output-looks-like`;
 const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
 const titleOf = Object.fromEntries(s.skills.map((k) => [k.id, k.title]));
-/** The title split around hyphenated words (odd parts), kept whole so "short-term" never breaks at its hyphen. */
-const titleParts = s.title.split(/(\S+-\S+)/);
+/** The title's last word carries the claim pill; before it, hyphenated words (odd parts) stay whole so "short-term" never breaks at its hyphen. */
+const titleWords = s.title.split(' ');
+const lastWord = titleWords.pop();
+const titleParts = `${titleWords.join(' ')} `.split(/(\S+-\S+)/);
 
 /** Everything the score switch swaps in, per example. */
 const views = SCORES.map((e) => {
@@ -51,8 +53,10 @@ const handoff = HANDOFF.trimEnd()
     <div class="sg-wrap">
       <h1 id="str-title" data-reveal="mask" class="title">
         {titleParts.map((part, i) => (i % 2 ? <span class="whole">{part}</span> : part))}
+        <span class="last">
+          {lastWord} <span class="pill" lang="en">{s.claim}</span>
+        </span>
       </h1>
-      <p data-reveal class="claim">{s.claim}</p>
       <div class="intro-row">
         <div data-reveal class="intro-copy">
           <p class="lede">{s.lede}</p>
@@ -391,14 +395,51 @@ const handoff = HANDOFF.trimEnd()
     white-space: nowrap;
   }
 
-  /* The one claim beside the title: the assistant they are written and tested for. */
-  .claim {
-    margin: clamp(16px, 2vw, 24px) 0 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(22px, 2.6vw, 34px);
-    line-height: 1.15;
-    letter-spacing: -.02em;
+  /* The claim rides on the last word like a sticker. Below 900px the line above that word can have
+     descenders right over its end ("per gli"), so the pill hangs under the word; from 900px that space
+     is free and the pill sits on the word's top-right corner, leaving the line spacing alone. */
+  .title {
+    --pill: clamp(12px, 1.3vw, 17px);
+  }
+
+  .last {
+    position: relative;
+    display: inline-block;
+    padding-bottom: calc(var(--pill) * 2.3);
+  }
+
+  .pill {
+    position: absolute;
+    bottom: 0;
+    right: -16px;
+    transform: rotate(-3deg);
+    white-space: nowrap;
+    padding: .45em .9em;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: var(--font-sans);
+    font-size: var(--pill);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 900px) {
+    /* Room above a one-line title, so the pill stays inside the h1 and its reveal. */
+    .title {
+      padding-top: calc(var(--pill) * 2.2);
+    }
+
+    .last {
+      padding-bottom: 0;
+    }
+
+    .pill {
+      bottom: calc(100% + var(--pill) * .3);
+      right: 0;
+      transform: rotate(3deg);
+    }
   }
 
   .intro-row {

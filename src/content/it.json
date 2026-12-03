@@ -211,7 +211,7 @@
     },
     "kicker": "str-skills · open source, licenza MIT",
     "title": "Skill AI per gli affitti brevi",
-    "claim": "Funzionano al meglio con Claude",
+    "claim": "Works best with Claude",
     "lede": "Quattro skill che ho scritto per le case che gestisco. Una scrive l’annuncio, una elenca gli adempimenti con la fonte ufficiale di ogni regola, una stima quanto può rendere un immobile e l’ultima porta un investimento dal lordo al netto, tasse italiane comprese. Non servono chiavi API.",
     "repo": "Il codice su GitHub",
     "skillsTitle": "Le quattro skill",

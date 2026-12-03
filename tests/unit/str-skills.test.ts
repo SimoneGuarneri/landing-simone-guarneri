@@ -47,6 +47,13 @@ describe('handoff block tokens', () => {
   });
 });
 
+describe('title claim', () => {
+  // Translated, it read badly ("Funzionano al meglio con Claude"): the pill keeps the English line on both pages.
+  it('stays in English on the Italian page too', () => {
+    expect(it_.strSkills.claim).toBe(en_.strSkills.claim);
+  });
+});
+
 describe('output samples', () => {
   const sample = (copy: typeof it_, id: string) => copy.strSkills.skills.find((k) => k.id === id)!.sample;
   // "13.354 €" and "−€1,741" (U+2212 minus) read as 13354 and -1741.
