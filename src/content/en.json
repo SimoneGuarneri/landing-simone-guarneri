@@ -370,6 +370,20 @@
       {
         "title": "Math in code",
         "body": "The score, the deal calculator and the character counter are Python scripts using only the standard library, each with a self-test built on numbers checked by hand."
+      },
+      {
+        "title": "No AI-sounding prose",
+        "body": "Listings and market reports follow style rules kept in the repo: facts first, no inflated words, downsides said plainly. If you have one of these two open-source skills installed, every piece of text a guest or reader will see goes through it as well:",
+        "links": [
+          {
+            "name": "humanizer",
+            "href": "https://github.com/blader/humanizer"
+          },
+          {
+            "name": "anti-ai-slop-writing",
+            "href": "https://github.com/jalaalrd/anti-ai-slop-writing"
+          }
+        ]
       }
     ],
     "handoffCaption": "The block market research hands to the deal analysis, from the Bologna example:",

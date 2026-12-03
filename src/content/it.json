@@ -370,6 +370,20 @@
       {
         "title": "I conti nel codice",
         "body": "Punteggio, calcolo dell’investimento e conteggio dei caratteri sono script Python con la sola libreria standard, e ognuno ha un test costruito su numeri verificati a mano."
+      },
+      {
+        "title": "Niente tono da AI",
+        "body": "Annunci e report di mercato seguono regole di stile fissate nel repository: prima i fatti, niente parole gonfiate, i difetti detti chiari. Se hai installato una di queste due skill open source, ogni testo che un ospite o un lettore vedrà passa anche da lì:",
+        "links": [
+          {
+            "name": "humanizer",
+            "href": "https://github.com/blader/humanizer"
+          },
+          {
+            "name": "anti-ai-slop-writing",
+            "href": "https://github.com/jalaalrd/anti-ai-slop-writing"
+          }
+        ]
       }
     ],
     "handoffCaption": "Il blocco che la ricerca di mercato passa all’analisi dell’investimento, dall’esempio di Bologna:",

@@ -226,6 +226,15 @@ const handoff = HANDOFF.trimEnd()
                   <span class="dot" aria-hidden="true">.</span>
                 </h3>
                 <p>{b.body}</p>
+                {b.links && (
+                  <p class="credits">
+                    {b.links.map((l) => (
+                      <a href={l.href} target="_blank" rel="noopener">
+                        {l.name} <span aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
               </li>
             ))
           }
@@ -990,6 +999,21 @@ const handoff = HANDOFF.trimEnd()
     line-height: 1.6;
     color: var(--body);
     max-width: 46ch;
+  }
+
+  /* The writing skills the style rules defer to, credited by name. */
+  .built-list .credits {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+
+  .credits a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .code {
