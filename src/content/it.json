@@ -217,7 +217,9 @@
     "labels": {
       "needs": "Cosa le serve",
       "ask": "Chiedi per esempio",
-      "under": "Sotto il cofano"
+      "under": "Sotto il cofano",
+      "gets": "Cosa ti risponde",
+      "more": "Altri esempi nel README"
     },
     "skills": [
       {
@@ -226,7 +228,20 @@
         "body": "Tutti i campi di testo di Airbnb e i blocchi di Booking.com, in italiano e in inglese, con almeno sei titoli per lingua e l’ordine delle foto. Un servizio che nessuno ha confermato diventa una domanda, non una promessa all’ospite.",
         "needs": "Quello che hai: un vecchio annuncio, le foto, due righe. Chiede solo ciò che manca e mai codice fiscale, IBAN o prezzi.",
         "ask": "Scrivimi l’annuncio per il mio bilocale a Trastevere",
-        "under": "Uno script conta i caratteri di ogni campo, e il testo ti arriva solo quando rientra nei limiti."
+        "under": "Uno script conta i caratteri di ogni campo, e il testo ti arriva solo quando rientra nei limiti.",
+        "sample": {
+          "case": "Due dei sei titoli per Casa Gelsomino, casa inventata a Trastevere, con i caratteri contati dallo script (Airbnb ne accetta 50).",
+          "rows": [
+            {
+              "label": "Terrazzo privato sui tetti • Trastevere • 2 camere",
+              "value": "50/50"
+            },
+            {
+              "label": "[Terrazzo & Aria cond.] Casa Gelsomino Trastevere",
+              "value": "49/50"
+            }
+          ]
+        }
       },
       {
         "id": "str-compliance-check",
@@ -234,7 +249,22 @@
         "body": "Una checklist in quattro gruppi: prima dell’annuncio, a ogni prenotazione, scadenze periodiche e fisco. Ogni riga dice cosa fare, entro quando, su quale portale e in base a quale fonte ufficiale.",
         "needs": "Comune, tipo di affitto, quanti appartamenti affitti e chi li gestisce. Niente indirizzo né codice fiscale.",
         "ask": "Cosa mi serve per affittare il mio appartamento a Firenze?",
-        "under": "Ogni regola sta in un file accanto al link della fonte e al mese dell’ultima verifica; quando una data supera i 12 mesi, i controlli automatici si bloccano."
+        "under": "Ogni regola sta in un file accanto al link della fonte e al mese dell’ultima verifica; quando una data supera i 12 mesi, i controlli automatici si bloccano.",
+        "sample": {
+          "case": "Due righe della checklist per un appartamento a Firenze, con la fonte e il mese dell’ultima verifica.",
+          "rows": [
+            {
+              "label": "Richiedi il CIN sul portale BDSR, prima del primo annuncio",
+              "note": "DL 145/2023, art. 13-ter",
+              "value": "verificata 2026-11"
+            },
+            {
+              "label": "Check-in senza keybox: a Firenze è vietata, multa di 400 €",
+              "note": "Regolamento di Polizia Urbana",
+              "value": "verificata 2026-11"
+            }
+          ]
+        }
       },
       {
         "id": "str-market-research",
@@ -242,7 +272,24 @@
         "body": "Tariffa per notte, occupazione e stagionalità da dati pubblici o dai comparabili che incolli, poi tre scenari, il conto dal lordo al netto e un punteggio da 0 a 100 diviso in cinque parti.",
         "needs": "Zona, metri quadri, piano e ascensore, spazi esterni e il tipo di operazione: casa tua, acquisto o rent to rent. E, prima di tutto, la tua stima.",
         "ask": "Quanto rende un trilocale a Bologna su Airbnb?",
-        "under": "Il punteggio lo calcola uno script Python, con un test su numeri controllati a mano."
+        "under": "Il punteggio lo calcola uno script Python, con un test su numeri controllati a mano.",
+        "sample": {
+          "case": "Il margine operativo di un anno nei tre scenari, per il bilocale inventato di Bologna in rent to rent a 950 € al mese.",
+          "rows": [
+            {
+              "label": "Prudente",
+              "value": "−2.666 €"
+            },
+            {
+              "label": "Base",
+              "value": "1.040 €"
+            },
+            {
+              "label": "Ottimista",
+              "value": "3.701 €"
+            }
+          ]
+        }
       },
       {
         "id": "str-deal-analyzer",
@@ -250,7 +297,29 @@
         "body": "Porta un immobile dal lordo al netto con le tasse italiane (cedolare secca, soglia dei due appartamenti), poi calcola occupazione di pareggio e rientro e mette a confronto affitto breve, medio e lungo. Chiude con un verdetto e con il numero che lo cambierebbe.",
         "needs": "Tariffa e occupazione, tue o passate dalla ricerca di mercato, più prezzo, mutuo e costi.",
         "ask": "Conviene comprare questo appartamento a 215.000 € con un mutuo al 70%?",
-        "under": "Lo script dei conti non parte senza tariffa e occupazione; oltre i due appartamenti si ferma prima delle tasse e ti rimanda al commercialista."
+        "under": "Lo script dei conti non parte senza tariffa e occupazione; oltre i due appartamenti si ferma prima delle tasse e ti rimanda al commercialista.",
+        "sample": {
+          "case": "L’acquisto inventato a Padova con mutuo al 70%: un anno, dal margine al netto.",
+          "head": "No, così finanziato.",
+          "rows": [
+            {
+              "label": "Margine operativo",
+              "value": "13.354 €"
+            },
+            {
+              "label": "Rate del mutuo",
+              "value": "−8.945 €"
+            },
+            {
+              "label": "Cedolare secca",
+              "value": "−6.150 €"
+            },
+            {
+              "label": "Netto dopo le tasse",
+              "value": "−1.741 €"
+            }
+          ]
+        }
       }
     ],
     "flowTitle": "Come lavorano insieme",

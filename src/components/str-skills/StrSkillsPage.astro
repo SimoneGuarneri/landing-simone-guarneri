@@ -19,6 +19,8 @@ const { locale } = Astro.props;
 const path = '/str-skills/';
 const s = t(locale, 'strSkills');
 const repo = `${contacts.githubUrl}/str-skills`;
+/** The README section that holds each skill's sample in a collapsible block; keep in step with its heading. */
+const examples = `${repo}#what-the-output-looks-like`;
 const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
 const titleOf = Object.fromEntries(s.skills.map((k) => [k.id, k.title]));
 
@@ -101,6 +103,31 @@ const handoff = HANDOFF.trimEnd()
                     <dt>{s.labels.ask}</dt>
                     <dd>
                       <span class="prompt">{k.ask}</span>
+                    </dd>
+                  </div>
+                  <div class="line">
+                    <dt>{s.labels.gets}</dt>
+                    <dd>
+                      <figure class="sample" data-ui>
+                        <figcaption>{k.sample.case}</figcaption>
+                        {'head' in k.sample && <p class="sample-head">{k.sample.head}</p>}
+                        <dl>
+                          {k.sample.rows.map((r) => (
+                            <div>
+                              <dt>
+                                {r.label}
+                                {'note' in r && <span class="sample-note">{r.note}</span>}
+                              </dt>
+                              <dd>{r.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                        <p class="sample-more">
+                          <a href={examples} target="_blank" rel="noopener">
+                            {s.labels.more} <span aria-hidden="true">↗</span>
+                          </a>
+                        </p>
+                      </figure>
                     </dd>
                   </div>
                   <div class="line">
@@ -578,6 +605,79 @@ const handoff = HANDOFF.trimEnd()
     border-radius: 18px 18px 18px 6px;
     background: var(--chip);
     color: var(--ink);
+  }
+
+  /* A short piece of the skill's own output, in the report's look: a light panel in both themes. */
+  .sample {
+    margin: 0;
+    padding: 18px 20px 16px;
+    border-radius: 16px;
+    background: #f4f4f2;
+    color: #141414;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sample figcaption,
+  .sample-note {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5b5b5b;
+  }
+
+  .sample-head {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -.02em;
+  }
+
+  .sample dl {
+    margin: 0;
+  }
+
+  .sample dl > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid color-mix(in srgb, #141414 12%, transparent);
+  }
+
+  .sample dt {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .sample dd {
+    max-width: none;
+    font-size: 15px;
+    font-weight: 600;
+    color: #141414;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sample-note {
+    display: block;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .sample-more {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .sample-more a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* ---- How they connect, and the score: one dark field, as "What I'm building" ---- */

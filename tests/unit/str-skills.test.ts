@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVALS, HANDOFF, SCORE_MAX, SCORES, tokens, total } from '../../src/lib/str-skills';
 import it_ from '../../src/content/it.json';
+import en_ from '../../src/content/en.json';
 
 describe('str-skills score examples', () => {
   it('the parts weigh 100 points in all', () => {
@@ -44,4 +45,28 @@ describe('handoff block tokens', () => {
     expect(HANDOFF).toMatch(/label: REAL/);
     expect(HANDOFF).toMatch(/label: ESTIMATED/);
   });
+});
+
+describe('output samples', () => {
+  const sample = (copy: typeof it_, id: string) => copy.strSkills.skills.find((k) => k.id === id)!.sample;
+  // "13.354 €" and "−€1,741" (U+2212 minus) read as 13354 and -1741.
+  const amount = (v: string) => Number(v.replace('−', '-').replace(/[^\d-]/g, ''));
+
+  for (const [lang, copy] of [
+    ['it', it_],
+    ['en', en_],
+  ] as const) {
+    it(`${lang}: each listing title is as long as the count beside it, within Airbnb's limit`, () => {
+      for (const r of sample(copy, 'str-listing-writer').rows) {
+        const [n, max] = r.value.split('/').map(Number);
+        expect([...r.label].length).toBe(n);
+        expect(n).toBeLessThanOrEqual(max);
+      }
+    });
+
+    it(`${lang}: the deal sample adds up from margin to net`, () => {
+      const v = sample(copy, 'str-deal-analyzer').rows.map((r) => amount(r.value));
+      expect(v.slice(0, -1).reduce((s, x) => s + x, 0)).toBe(v.at(-1));
+    });
+  }
 });

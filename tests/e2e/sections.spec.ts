@@ -192,6 +192,16 @@ test('str-skills score: the switch moves total, verdict and bars between the two
   expect(await bar.evaluate((el) => el.style.getPropertyValue('--v'))).toBe('0');
 });
 
+test('str-skills: each skill shows a sample of its output that links to the README examples', async ({ page }) => {
+  await page.goto('./str-skills/');
+  const links = page.locator('.skill .sample a');
+  await expect(links).toHaveCount(4);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('href', /\/str-skills#what-the-output-looks-like$/);
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+});
+
 test('a brand card shows its site note only when the copy has one', async ({ page }) => {
   const copy = readJson<{ siteNote: Record<'dorotea' | 'quattro', string> }>('it.json');
   await page.goto('./');
