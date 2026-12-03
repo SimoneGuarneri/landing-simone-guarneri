@@ -1,0 +1,79 @@
+---
+/**
+ * The site's own pages (the home and /str-skills/): BaseLayout plus the home header and
+ * footer, the scroll progress bar and the motion script (src/lib/motion), which hooks onto
+ * the data-* attributes in the page and leaves it fully visible without JS.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+import type { Locale } from '../lib/i18n';
+import '../components/sections/sections.css';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Locale-neutral page path (`/`, `/str-skills/`). */
+  path: string;
+}
+
+const { locale, title, description, path } = Astro.props;
+---
+
+<BaseLayout lang={locale} path={path} title={title} description={description}>
+  <!-- Motion mode before first paint, so effects that depend on it never shift the layout.
+       Same rule as motionMode() in src/lib/motion/math.ts; the motion script keeps
+       it in sync afterwards. No attribute (no JS) = static page. -->
+  <script is:inline slot="head">
+    (function () {
+      if (!window.matchMedia) return;
+      var mq = function (q) { return window.matchMedia(q).matches; };
+      document.documentElement.dataset.motion = mq('(prefers-reduced-motion: reduce)')
+        ? 'off'
+        : mq('(max-width: 767px)') || !mq('(pointer: fine)')
+          ? 'lite'
+          : 'full';
+    })();
+  </script>
+  <div class="page">
+    <div data-progress class="progress" aria-hidden="true"></div>
+    <Header locale={locale} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../lib/motion';
+</script>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 0;
+    background: var(--purple);
+    z-index: 30;
+  }
+</style>

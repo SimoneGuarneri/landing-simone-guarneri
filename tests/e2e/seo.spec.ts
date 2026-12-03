@@ -13,6 +13,8 @@ const pages = [
   { name: 'EN home', url: './en/', lang: 'en', ogLocale: 'en_US', path: 'en/' },
   { name: 'IT privacy', url: './privacy/', lang: 'it', ogLocale: 'it_IT', path: 'privacy/' },
   { name: 'EN privacy', url: './en/privacy/', lang: 'en', ogLocale: 'en_US', path: 'en/privacy/' },
+  { name: 'IT str-skills', url: './str-skills/', lang: 'it', ogLocale: 'it_IT', path: 'str-skills/' },
+  { name: 'EN str-skills', url: './en/str-skills/', lang: 'en', ogLocale: 'en_US', path: 'en/str-skills/' },
 ] as const;
 
 const attr = (page: Page, selector: string, name = 'content') =>
@@ -60,7 +62,7 @@ for (const p of pages) {
   });
 }
 
-for (const p of pages.slice(0, 2)) {
+for (const p of pages.filter((p) => p.name.endsWith('home'))) {
   test(`${p.name}: JSON-LD Person`, async ({ page }) => {
     await page.goto(p.url);
     const raw = await page.locator('script[type="application/ld+json"]').textContent();
@@ -75,9 +77,11 @@ for (const p of pages.slice(0, 2)) {
   });
 }
 
-test('privacy pages carry no JSON-LD', async ({ page }) => {
-  await page.goto('./privacy/');
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+test('privacy and str-skills pages carry no JSON-LD', async ({ page }) => {
+  for (const url of ['./privacy/', './str-skills/']) {
+    await page.goto(url);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  }
 });
 
 test('robots.txt allows all and points to an absolute sitemap that is served', async ({ request, baseURL }) => {
@@ -96,14 +100,16 @@ test('robots.txt allows all and points to an absolute sitemap that is served', a
 
   const sitemap = await (await request.get(new URL(new URL(chunk!).pathname, baseURL).href)).text();
   const basePath = new URL(baseURL!).pathname;
-  for (const path of ['', 'en/', 'privacy/', 'en/privacy/']) {
+  for (const path of ['', 'en/', 'privacy/', 'en/privacy/', 'str-skills/', 'en/str-skills/']) {
     expect(sitemap).toContain(`${basePath}${path}</loc>`);
   }
   expect(sitemap).toMatch(/hreflang="en-US" href="[^"]+\/en\/privacy\/"/);
   expect(sitemap).toMatch(/hreflang="it-IT" href="[^"]+\/privacy\/"/);
+  expect(sitemap).toMatch(/hreflang="en-US" href="[^"]+\/en\/str-skills\/"/);
+  expect(sitemap).toMatch(/hreflang="it-IT" href="[^"]+\/str-skills\/"/);
 });
 
-for (const p of pages.slice(2)) {
+for (const p of pages.filter((p) => p.name.endsWith('privacy'))) {
   test(`${p.name}: renders controller details from contacts.json`, async ({ page }) => {
     await page.goto(p.url);
     await expect(page.locator('html')).toHaveAttribute('lang', p.lang);

@@ -86,7 +86,7 @@ test('where I work: cards stacked below 900px, side by side from 900px', async (
 });
 
 // Every page, at every project viewport.
-const allPages = [...pages.map((p) => p.url), './privacy/', './en/privacy/'];
+const allPages = [...pages.map((p) => p.url), './privacy/', './en/privacy/', './str-skills/', './en/str-skills/'];
 
 for (const url of allPages) {
   test(`${url}: no horizontal overflow`, async ({ page }) => {
@@ -161,6 +161,35 @@ test('both brand cards link to their own site in a new tab', async ({ page }) =>
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
   }
+});
+
+test('the AI tools card links to the str-skills page', async ({ page }) => {
+  await page.goto('./');
+  const link = page.locator('#building a[href$="/str-skills/"]');
+  await expect(link).toHaveCount(1);
+  await link.click();
+  await expect(page).toHaveURL(/\/str-skills\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+});
+
+test('str-skills score: the switch moves total, verdict and bars between the two examples', async ({ page }) => {
+  const copy = readJson<{ strSkills: { score: { examples: Record<'bologna' | 'padova', { verdict: string }> } } }>(
+    'it.json',
+  ).strSkills.score.examples;
+  await page.goto('./str-skills/');
+  const panel = page.locator('[data-score]');
+  const total = panel.locator('[data-sc="total"]');
+  const bar = panel.locator('[data-bar]').first();
+  await expect(total).toHaveText('31');
+  await expect(panel.locator('[data-sc="verdict"]')).toHaveText(copy.bologna.verdict);
+  await panel.getByRole('button', { name: 'Padova' }).click();
+  await expect(panel.getByRole('button', { name: 'Padova' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(total).toHaveText('80');
+  await expect(panel.locator('[data-sc="verdict"]')).toHaveText(copy.padova.verdict);
+  expect(await bar.evaluate((el) => el.style.getPropertyValue('--v'))).toBe('1');
+  await panel.getByRole('button', { name: 'Bologna' }).click();
+  await expect(total).toHaveText('31');
+  expect(await bar.evaluate((el) => el.style.getPropertyValue('--v'))).toBe('0');
 });
 
 test('a brand card shows its site note only when the copy has one', async ({ page }) => {

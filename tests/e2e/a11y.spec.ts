@@ -16,6 +16,8 @@ const pages = [
   { name: 'EN home', url: './en/' },
   { name: 'IT privacy', url: './privacy/' },
   { name: 'EN privacy', url: './en/privacy/' },
+  { name: 'IT str-skills', url: './str-skills/' },
+  { name: 'EN str-skills', url: './en/str-skills/' },
 ] as const;
 
 const themes = ['light', 'dark'] as const;

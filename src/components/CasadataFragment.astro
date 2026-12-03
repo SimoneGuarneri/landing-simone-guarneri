@@ -42,7 +42,7 @@ const first = views[0];
       <p class="figure-note">{copy.yearly}</p>
     </div>
     <div class="side">
-      <div class="switch" role="group" aria-label={copy.switchLabel} hidden>
+      <div class="sg-switch" role="group" aria-label={copy.switchLabel} hidden>
         {
           views.map((v, i) => (
             <button type="button" data-city={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -118,7 +118,7 @@ const first = views[0];
         if (view) show(view);
       }),
     );
-    root.querySelector<HTMLElement>('.switch')!.hidden = false;
+    root.querySelector<HTMLElement>('.sg-switch')!.hidden = false;
   });
 </script>
 
@@ -172,48 +172,6 @@ const first = views[0];
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-
-  /* Casadata's own city switch: a grey track, the chosen city in ink. */
-  [data-ui] .switch {
-    display: inline-flex;
-    padding: 4px;
-    gap: 2px;
-    border-radius: 999px;
-    background: #e6e5df;
-  }
-
-  [data-ui] .switch[hidden] {
-    display: none;
-  }
-
-  [data-ui] .switch button {
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: #3a3a3a;
-    cursor: pointer;
-    transition: background .18s ease, color .18s ease;
-  }
-
-  [data-ui] .switch button[aria-pressed='true'] {
-    background: #141414;
-    color: #fff;
-  }
-
-  [data-ui] .switch button:focus-visible {
-    outline: 2px solid var(--purple);
-    outline-offset: 2px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    [data-ui] .switch button[aria-pressed='false']:hover {
-      background: #d8d7d0;
-    }
   }
 
   [data-ui] .finding {
@@ -291,8 +249,7 @@ const first = views[0];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-ui] .bar,
-    [data-ui] .switch button {
+    [data-ui] .bar {
       transition: none;
     }
   }

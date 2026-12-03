@@ -88,9 +88,11 @@
       "body": "Metti un pin ovunque in Italia: Casadata raccoglie gli annunci Airbnb e Booking.com intorno, scarta quelli che falserebbero i numeri e unisce il resto in un solo report, dai ricavi alla stagionalità fino a concorrenti e comparabili."
     },
     {
-      "tag": "Uso interno",
+      "tag": "Open source",
       "title": "Strumenti AI",
-      "body": "Skill per Claude Code e strumenti AI per gli affitti brevi: ricerche di mercato, testi degli annunci e analisi dei prezzi."
+      "body": "Quattro skill di Claude per gli affitti brevi: annunci, adempimenti, ricerche di mercato e conti con le tasse italiane.",
+      "path": "/str-skills/",
+      "link": "Scopri le skill"
     }
   ],
   "skillsTitle": "Competenze",
@@ -201,6 +203,138 @@
     "title": "Informativa privacy",
     "description": "Come tratto i dati di chi visita questo sito o mi scrive dal modulo di contatto.",
     "back": "Torna alla home"
+  },
+  "strSkills": {
+    "meta": {
+      "title": "Skill di Claude per gli affitti brevi",
+      "description": "Quattro skill open source per Claude, pensate per gli affitti brevi in Italia: annunci, adempimenti con la fonte ufficiale, ricerche di mercato e conti con le tasse italiane."
+    },
+    "kicker": "str-skills · open source, licenza MIT",
+    "title": "Skill di Claude per gli affitti brevi",
+    "lede": "Quattro skill che ho scritto per le case che gestisco. Una scrive l’annuncio, una elenca gli adempimenti con la fonte ufficiale di ogni regola, una stima quanto può rendere un immobile e l’ultima porta un investimento dal lordo al netto, tasse italiane comprese. Non servono chiavi API.",
+    "repo": "Il codice su GitHub",
+    "skillsTitle": "Le quattro skill",
+    "labels": {
+      "needs": "Cosa le serve",
+      "ask": "Chiedi per esempio",
+      "under": "Sotto il cofano"
+    },
+    "skills": [
+      {
+        "id": "str-listing-writer",
+        "title": "Annunci",
+        "body": "Tutti i campi di testo di Airbnb e i blocchi di Booking.com, in italiano e in inglese, con almeno sei titoli per lingua e l’ordine delle foto. Un servizio che nessuno ha confermato diventa una domanda, non una promessa all’ospite.",
+        "needs": "Quello che hai: un vecchio annuncio, le foto, due righe. Chiede solo ciò che manca e mai codice fiscale, IBAN o prezzi.",
+        "ask": "Scrivimi l’annuncio per il mio bilocale a Trastevere",
+        "under": "Uno script conta i caratteri di ogni campo, e il testo ti arriva solo quando rientra nei limiti."
+      },
+      {
+        "id": "str-compliance-check",
+        "title": "Adempimenti",
+        "body": "Una checklist in quattro gruppi: prima dell’annuncio, a ogni prenotazione, scadenze periodiche e fisco. Ogni riga dice cosa fare, entro quando, su quale portale e in base a quale fonte ufficiale.",
+        "needs": "Comune, tipo di affitto, quanti appartamenti affitti e chi li gestisce. Niente indirizzo né codice fiscale.",
+        "ask": "Cosa mi serve per affittare il mio appartamento a Firenze?",
+        "under": "Ogni regola sta in un file accanto al link della fonte e al mese dell’ultima verifica; quando una data supera i 12 mesi, i controlli automatici si bloccano."
+      },
+      {
+        "id": "str-market-research",
+        "title": "Ricerca di mercato",
+        "body": "Tariffa per notte, occupazione e stagionalità da dati pubblici o dai comparabili che incolli, poi tre scenari, il conto dal lordo al netto e un punteggio da 0 a 100 diviso in cinque parti.",
+        "needs": "Zona, metri quadri, piano e ascensore, spazi esterni e il tipo di operazione: casa tua, acquisto o rent to rent. E, prima di tutto, la tua stima.",
+        "ask": "Quanto rende un trilocale a Bologna su Airbnb?",
+        "under": "Il punteggio lo calcola uno script Python, con un test su numeri controllati a mano."
+      },
+      {
+        "id": "str-deal-analyzer",
+        "title": "Analisi dell’investimento",
+        "body": "Porta un immobile dal lordo al netto con le tasse italiane (cedolare secca, soglia dei due appartamenti), poi calcola occupazione di pareggio e rientro e mette a confronto affitto breve, medio e lungo. Chiude con un verdetto e con il numero che lo cambierebbe.",
+        "needs": "Tariffa e occupazione, tue o passate dalla ricerca di mercato, più prezzo, mutuo e costi.",
+        "ask": "Conviene comprare questo appartamento a 215.000 € con un mutuo al 70%?",
+        "under": "Lo script dei conti non parte senza tariffa e occupazione; oltre i due appartamenti si ferma prima delle tasse e ti rimanda al commercialista."
+      }
+    ],
+    "flowTitle": "Come lavorano insieme",
+    "flowBody": "Ognuna funziona da sola, ma due si passano il lavoro. La ricerca di mercato chiude con un blocco di testo che contiene i numeri del caso base e la provenienza di ciascuno: lo incolli nell’analisi dell’investimento e lei riparte da lì senza richiederteli. Se hai installato anche gli adempimenti, la ricerca di mercato li usa per pesare il rischio normativo.",
+    "flowRisk": "rischio normativo",
+    "flowHandoff": "blocco str_handoff",
+    "score": {
+      "title": "Il punteggio, su due case inventate",
+      "intro": "Due esempi del repository, con dati di fantasia. Il punteggio giudica l’immobile prima di mutuo e tasse; a quelli pensa l’analisi dell’investimento.",
+      "switchLabel": "Esempio",
+      "outOf": "su 100",
+      "parts": [
+        "Redditività",
+        "Solidità",
+        "Domanda",
+        "Regole",
+        "Immobile e stagionalità"
+      ],
+      "examples": {
+        "bologna": {
+          "name": "Bologna",
+          "place": "Rent to rent",
+          "verdict": "Sconsigliato. La domanda c’è, ma i 950 € di affitto al proprietario si mangiano il margine; a 750 € il punteggio sale a 47."
+        },
+        "padova": {
+          "name": "Padova",
+          "place": "Acquisto con mutuo",
+          "verdict": "Buono come immobile, ma l’analisi dell’investimento dice «no, così finanziato»: tra mutuo e cedolare il caso base perde 1.741 € l’anno dopo le tasse. Con il 45% di anticipo torna in positivo."
+        }
+      },
+      "note": "Le regole valgono 5 su 15 in tutti e due i casi: finché nessuno le verifica, restano penalizzate."
+    },
+    "builtTitle": "Come sono fatte",
+    "builtIntro": "Chiedi a un chatbot cosa deve fare un host in Italia e ti risponde sicuro, ma giusto a metà: la tassa di soggiorno dell’anno scorso, la vecchia soglia dei quattro appartamenti, niente sulle comunicazioni ISTAT che cambiano da regione a regione. Per questo le skill non rispondono a memoria.",
+    "built": [
+      {
+        "title": "Regole con la ricevuta",
+        "body": "Ogni regola sta accanto al link della sua fonte ufficiale, che sia Normattiva, la Gazzetta Ufficiale, l’Agenzia delle Entrate o il portale di una regione o di un comune, con il mese in cui l’ho controllata. Ciò che una fonte non conferma esce come «non verificato»."
+      },
+      {
+        "title": "REAL o ESTIMATED",
+        "body": "Ogni numero dice se arriva da una fonte con nome e data o da un’ipotesi. Un totale prende l’etichetta più debole tra i suoi pezzi, così una stima non si nasconde dentro una somma."
+      },
+      {
+        "title": "Prima la tua stima",
+        "body": "La ricerca di mercato ti chiede quanto pensi che renda prima di aprire i dati, perché una stima fatta dopo si limita a ripeterli. Poi mette le due cose una accanto all’altra e spiega la differenza."
+      },
+      {
+        "title": "I conti nel codice",
+        "body": "Punteggio, calcolo dell’investimento e conteggio dei caratteri sono script Python con la sola libreria standard, e ognuno ha un test costruito su numeri verificati a mano."
+      }
+    ],
+    "handoffCaption": "Il blocco che la ricerca di mercato passa all’analisi dell’investimento (esempio inventato):",
+    "tests": {
+      "title": "Come le ho testate",
+      "body": "Ogni caso di test è una richiesta realistica con una lista di cose che una buona risposta deve fare, per esempio «nessun titolo inglese oltre i 50 caratteri». La stessa richiesta va a Claude due volte, con la skill e senza, e un modello corregge le due risposte sulla stessa lista: la percentuale è la parte di controlli superati. Una skill resta solo se batte Claude da solo.",
+      "skill": "Skill",
+      "with": "Con la skill",
+      "without": "Claude da solo",
+      "when": "Ultimo giro completo: novembre 2026.",
+      "routing": "Poi c’è la scelta della skill giusta. Ho scritto 51 primi messaggi realistici, in italiano e in inglese, con errori di battitura e casi al limite; 10 non dovrebbero attivare nessuna skill, come la risposta a una recensione. In tre giri, 151 su 153 sono finiti nel posto giusto e nessuno in quello sbagliato."
+    },
+    "install": {
+      "title": "Installa",
+      "appTitle": "Nell’app Claude",
+      "appNote": "Su claude.ai o nell’app desktop.",
+      "appSteps": [
+        "In Settings → Capabilities attiva «Create and edit files»: serve agli script.",
+        "In Customize → Plugins scegli Add marketplace e scrivi SimoneGuarneri/str-skills.",
+        "Apri il plugin in Discover e premi Add."
+      ],
+      "codeTitle": "Claude Code",
+      "codeNote": "La versione di Claude che lavora sui file del tuo computer, dal terminale o dall’app desktop. Bastano due comandi:",
+      "noCommands": "Non ci sono comandi da imparare: scrivi in italiano o in inglese e Claude sceglie la skill da quello che chiedi.",
+      "manualTitle": "Installazione manuale",
+      "manual": [
+        "Altri agenti: copia una cartella da skills/ nella cartella delle skill del tuo agente. Ognuna porta con sé tutto quello che le serve; basta Python 3 con la libreria standard, senza chiavi API.",
+        "Una skill alla volta su claude.ai: comprimi la sua cartella in uno zip, con la cartella alla radice, e caricala da Customize → Skills → Upload a skill.",
+        "Il report esce in Markdown; la versione PDF richiede Playwright, quindi va chiesta in Claude Code o in un agente dove è installato."
+      ]
+    },
+    "disclaimer": "Non è consulenza legale, fiscale o finanziaria. Checklist e conti escono con le fonti linkate; prima di affidarti a qualcosa che conta, verifica con un commercialista o con il tuo comune.",
+    "closeTitle": "Hai un caso da provare?",
+    "closeBody": "Se gestisci affitti brevi in Italia o costruisci strumenti per chi lo fa, mi interessa sapere come se la cavano sul tuo caso."
   },
   "footer": {
     "place": "Salerno, Italia",

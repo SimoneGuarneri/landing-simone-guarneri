@@ -88,9 +88,11 @@
       "body": "Drop a pin anywhere in Italy: Casadata pulls the Airbnb and Booking.com listings around it, throws out the ones that would skew the numbers and merges the rest into one report, from revenue and seasonality to competitors and comps."
     },
     {
-      "tag": "Internal use",
+      "tag": "Open source",
       "title": "AI tools",
-      "body": "Claude Code skills and AI tools for short-term rentals: market research, listing writing and pricing analysis."
+      "body": "Four Claude skills for short-term rentals: listings, compliance, market research and deals worked out under Italian tax.",
+      "path": "/str-skills/",
+      "link": "See the skills"
     }
   ],
   "skillsTitle": "Skills",
@@ -201,6 +203,138 @@
     "title": "Privacy policy",
     "description": "How I handle the data of people who visit this site or write to me through the contact form.",
     "back": "Back to home"
+  },
+  "strSkills": {
+    "meta": {
+      "title": "Claude skills for short-term rentals",
+      "description": "Four open-source Claude skills for short-term rentals in Italy: listings, compliance with official sources, market research and deals worked out under Italian tax."
+    },
+    "kicker": "str-skills · open source, MIT licence",
+    "title": "Claude skills for short-term rentals",
+    "lede": "Four skills I wrote for the homes I manage. One writes the listing, one lists every legal duty with the official source behind it, one estimates what a property could earn, and the last takes a deal from gross to net, Italian tax included. No API keys needed.",
+    "repo": "The code on GitHub",
+    "skillsTitle": "The four skills",
+    "labels": {
+      "needs": "What it needs",
+      "ask": "Try asking",
+      "under": "Under the hood"
+    },
+    "skills": [
+      {
+        "id": "str-listing-writer",
+        "title": "Listings",
+        "body": "Every Airbnb text field and the Booking.com blocks, in Italian and English, with at least six titles per language and a photo order. An amenity nobody confirmed becomes a question, never a promise to the guest.",
+        "needs": "Whatever you have: an old listing, photos, a couple of lines. It asks only for what’s missing, and never for tax codes, bank details or prices.",
+        "ask": "Write the listing for my one-bedroom flat in Trastevere",
+        "under": "A script counts the characters in every field, and the text reaches you only once it fits."
+      },
+      {
+        "id": "str-compliance-check",
+        "title": "Compliance",
+        "body": "A checklist in four groups: before listing, per booking, periodic and tax. Each row says what to do, by when, on which portal and under which official source.",
+        "needs": "Your comune, the type of let, how many flats you rent and who runs them. No address, no tax code.",
+        "ask": "What do I need to rent out my flat in Florence?",
+        "under": "Every rule sits in a file next to its source link and the month it was last checked; once a date passes 12 months, the automated checks fail."
+      },
+      {
+        "id": "str-market-research",
+        "title": "Market research",
+        "body": "Nightly rate, occupancy and seasonality from public data or comps you paste, then three scenarios, gross to net, and a 0–100 score split into five parts.",
+        "needs": "Zone, size, floor and lift, outdoor space and the kind of deal: your own flat, a purchase or rent-to-rent. And before any of that, your own guess.",
+        "ask": "How much would a two-bedroom flat in Bologna make on Airbnb?",
+        "under": "A Python script works out the score, with a self-test built on numbers checked by hand."
+      },
+      {
+        "id": "str-deal-analyzer",
+        "title": "Deal analysis",
+        "body": "Takes a property from gross to net under Italian tax (cedolare secca, the two-apartment threshold), then works out break-even occupancy and payback and sets short lets against medium and long ones. It ends with a verdict and the one number that would change it.",
+        "needs": "Nightly rate and occupancy, yours or handed over by market research, plus price, mortgage and costs.",
+        "ask": "Is this flat worth buying at €215k with a 70% mortgage?",
+        "under": "The calculator won’t run without a nightly rate and occupancy; past two apartments it stops before tax and sends you to an accountant."
+      }
+    ],
+    "flowTitle": "How they work together",
+    "flowBody": "Each one works alone, but two of them pass work along. Market research ends with a block of text holding the base-case numbers and where each one came from: paste it into the deal analysis and it starts from there instead of asking again. If you’ve installed compliance too, market research uses it to weigh the regulation risk.",
+    "flowRisk": "regulation risk",
+    "flowHandoff": "str_handoff block",
+    "score": {
+      "title": "The score, on two made-up flats",
+      "intro": "Two examples from the repo, with invented data. The score rates the property before mortgage and tax, which are the deal analysis’s job.",
+      "switchLabel": "Example",
+      "outOf": "out of 100",
+      "parts": [
+        "Profitability",
+        "Robustness",
+        "Demand",
+        "Regulation",
+        "Asset and seasonality"
+      ],
+      "examples": {
+        "bologna": {
+          "name": "Bologna",
+          "place": "Rent-to-rent",
+          "verdict": "Not advised. The demand is there, but the €950 rent to the landlord eats the margin; at €750 the score rises to 47."
+        },
+        "padova": {
+          "name": "Padova",
+          "place": "Purchase with a mortgage",
+          "verdict": "Strong as a property, but the deal analysis says “no, as financed”: between the mortgage and cedolare secca the base case loses €1,741 a year after tax. At 45% down it turns positive."
+        }
+      },
+      "note": "Regulation scores 5 of 15 in both: it stays penalised until someone verifies it."
+    },
+    "builtTitle": "How they’re built",
+    "builtIntro": "Ask a chatbot what an Italian host has to do and you get a confident answer that’s half right: last year’s tourist-tax rate, the old four-apartment threshold, nothing about ISTAT reporting working differently in every region. That’s why these skills don’t answer from memory.",
+    "built": [
+      {
+        "title": "Rules with receipts",
+        "body": "Every rule sits next to a link to its official source, whether that’s Normattiva, the Gazzetta Ufficiale, the Agenzia delle Entrate or a regional or comune page, along with the month I last checked it. Anything a source can’t confirm comes out labelled “unverified”."
+      },
+      {
+        "title": "REAL or ESTIMATED",
+        "body": "Every figure says whether it came from a named, dated source or from an assumption. A total takes the weakest label among its parts, so a guess can’t hide inside a sum."
+      },
+      {
+        "title": "Your guess comes first",
+        "body": "Market research asks what you think the place will earn before it opens any data, because a guess made afterwards only echoes the numbers. Then it puts the two side by side and explains the gap."
+      },
+      {
+        "title": "Math in code",
+        "body": "The score, the deal calculator and the character counter are Python scripts using only the standard library, each with a self-test built on numbers checked by hand."
+      }
+    ],
+    "handoffCaption": "The block market research hands to the deal analysis (invented example):",
+    "tests": {
+      "title": "How I tested them",
+      "body": "Each test case is a realistic request with a list of things a good answer has to do, like “no English title over 50 characters”. The same request goes to Claude twice, with the skill and without, and a model grades both answers against the same list: the percentage is the share of checks passed. A skill stays only if it beats plain Claude.",
+      "skill": "Skill",
+      "with": "With the skill",
+      "without": "Plain Claude",
+      "when": "Latest full run: November 2026.",
+      "routing": "Then there’s picking the right skill. I wrote 51 realistic first messages in Italian and English, typos and near-misses included; 10 of them shouldn’t trigger any skill, like a reply to a guest review. Over three runs, 151 of 153 landed in the right place and none in the wrong one."
+    },
+    "install": {
+      "title": "Install",
+      "appTitle": "In the Claude app",
+      "appNote": "On claude.ai or in the desktop app.",
+      "appSteps": [
+        "In Settings → Capabilities, turn on “Create and edit files”; the scripts need it.",
+        "In Customize → Plugins, choose Add marketplace and enter SimoneGuarneri/str-skills.",
+        "Open the plugin under Discover and press Add."
+      ],
+      "codeTitle": "Claude Code",
+      "codeNote": "The version of Claude that works on the files on your computer, from the terminal or the desktop app. Two commands:",
+      "noCommands": "There are no commands to learn: write in Italian or English and Claude picks the skill from what you ask.",
+      "manualTitle": "Manual install",
+      "manual": [
+        "Other agents: copy a folder from skills/ into your agent’s skills folder. Each one carries everything it needs; Python 3 with the standard library is enough, and there are no API keys.",
+        "One skill at a time on claude.ai: zip its folder, with the folder at the root of the zip, and upload it under Customize → Skills → Upload a skill.",
+        "Reports come out in Markdown; the PDF version needs Playwright, so ask for it in Claude Code or in an agent that has it installed."
+      ]
+    },
+    "disclaimer": "Not legal, tax or financial advice. Checklists and figures come with their sources linked; before you rely on anything that matters, check it with an accountant (commercialista) or your comune.",
+    "closeTitle": "Got a case to try?",
+    "closeBody": "If you run short-term rentals in Italy or build tools for people who do, I’d like to hear how they hold up on your case."
   },
   "footer": {
     "place": "Salerno, Italy",

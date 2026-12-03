@@ -1,0 +1,1231 @@
+---
+/**
+ * /str-skills/ (it) and /en/str-skills/: the four Claude skills for short-term rentals in
+ * github.com/SimoneGuarneri/str-skills, on the home's header, footer and motion (SiteLayout).
+ * Copy: `strSkills` in it.json / en.json; figures and the handoff block: src/lib/str-skills.ts.
+ * The score panel switches between the two synthetic examples the way the Casadata fragment
+ * switches city; without the script it shows the first example and no switch.
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { contacts } from '../../lib/content/astro';
+import { localizedPath, t, type Locale } from '../../lib/i18n';
+import { EVALS, HANDOFF, SCORE_MAX, SCORES, tokens, total } from '../../lib/str-skills';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const path = '/str-skills/';
+const s = t(locale, 'strSkills');
+const repo = `${contacts.githubUrl}/str-skills`;
+const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
+const titleOf = Object.fromEntries(s.skills.map((k) => [k.id, k.title]));
+
+/** Everything the score switch swaps in, per example. */
+const views = SCORES.map((e) => {
+  const copy = s.score.examples[e.id];
+  return {
+    id: e.id,
+    name: copy.name,
+    label: `${copy.name} · ${copy.place}`,
+    verdict: copy.verdict,
+    total: String(total(e)),
+    parts: e.points.map((p, i) => ({ v: +(p / SCORE_MAX[i]).toFixed(3), pts: num(p) })),
+  };
+});
+const first = views[0];
+
+/** The handoff block, line by line: leading spaces kept (for copying), indent drives the wrap. */
+const handoff = HANDOFF.trimEnd()
+  .split('\n')
+  .map((line) => ({ indent: line.length - line.trimStart().length, parts: tokens(line) }));
+---
+
+<SiteLayout locale={locale} path={path} title={`${s.meta.title}, Simone Guarneri`} description={s.meta.description}>
+  <section class="intro" aria-labelledby="str-title">
+    <div class="sg-wrap">
+      <h1 id="str-title" data-reveal="mask" class="title">{s.title}</h1>
+      <div class="intro-row">
+        <div data-reveal class="intro-copy">
+          <p class="lede">{s.lede}</p>
+          <div class="ctas">
+            <a href="#install" class="sg-btn btn-primary">{s.install.title} <span aria-hidden="true">↓</span></a>
+            <a href={repo} target="_blank" rel="noopener" class="sg-btn btn-outline"
+              >{s.repo} <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <p class="licence">{s.kicker}</p>
+        </div>
+        <nav data-reveal class="tree" aria-label={s.skillsTitle}>
+          <p class="tree-root" aria-hidden="true"><code>str-skills/skills/</code></p>
+          <ul>
+            {
+              s.skills.map((k) => (
+                <li>
+                  <a href={`#${k.id}`}>
+                    <code>{k.id}<span aria-hidden="true">/</span></code>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="skills" aria-labelledby="skills-title">
+    <div class="sg-wrap">
+      <div class="sg-head">
+        <h2 id="skills-title" data-reveal="mask" class="sg-h2">{s.skillsTitle}</h2>
+      </div>
+      <ul class="skill-list">
+        {
+          s.skills.map((k) => (
+            <li id={k.id} class="skill">
+              <div class="skill-name">
+                <h3 data-reveal="mask">{k.title}</h3>
+                <code data-reveal class="id">
+                  {k.id}
+                </code>
+              </div>
+              <div data-reveal class="skill-body">
+                <p class="what">{k.body}</p>
+                <dl class="lines">
+                  <div class="line">
+                    <dt>{s.labels.needs}</dt>
+                    <dd>{k.needs}</dd>
+                  </div>
+                  <div class="line">
+                    <dt>{s.labels.ask}</dt>
+                    <dd>
+                      <span class="prompt">{k.ask}</span>
+                    </dd>
+                  </div>
+                  <div class="line">
+                    <dt>{s.labels.under}</dt>
+                    <dd>{k.under}</dd>
+                  </div>
+                </dl>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="flow" aria-labelledby="flow-title">
+    <div class="sg-wrap">
+      <div class="sg-head">
+        <h2 id="flow-title" data-reveal="mask" class="sg-h2">{s.flowTitle}</h2>
+        <p data-reveal class="wide">{s.flowBody}</p>
+      </div>
+      <ol data-reveal class="chain">
+        <li><span class="node">{titleOf['str-compliance-check']}</span></li>
+        <li>
+          <span class="edge">{s.flowRisk}</span><span class="node">{titleOf['str-market-research']}</span>
+        </li>
+        <li>
+          <span class="edge">{s.flowHandoff}</span><span class="node">{titleOf['str-deal-analyzer']}</span>
+        </li>
+      </ol>
+      <div class="score">
+        <div class="score-head">
+          <h3 data-reveal="mask">{s.score.title}</h3>
+          <p data-reveal>{s.score.intro}</p>
+        </div>
+        <div data-reveal="picture">
+          <figure class="panel" data-ui data-score={JSON.stringify(views)}>
+            <div class="panel-top">
+              <div>
+                <p class="panel-label" data-sc="label">{first.label}</p>
+                <p class="figure">
+                  <span data-sc="total">{first.total}</span>
+                  <span class="out-of">{s.score.outOf}</span>
+                </p>
+              </div>
+              <div class="panel-side">
+                <div class="sg-switch" role="group" aria-label={s.score.switchLabel} hidden>
+                  {
+                    views.map((v, i) => (
+                      <button type="button" data-example={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                        {v.name}
+                      </button>
+                    ))
+                  }
+                </div>
+                <p class="verdict" data-sc="verdict" aria-live="polite">{first.verdict}</p>
+              </div>
+            </div>
+            <ol data-reveal="bars" class="parts">
+              {
+                s.score.parts.map((name, i) => (
+                  <li class="part">
+                    <span class="part-name">{name}</span>
+                    <span class="part-bar">
+                      <span class="track" style={`--w: ${SCORE_MAX[i] / SCORE_MAX[0]}`} aria-hidden="true">
+                        <span class="bar" data-bar="x" style={`--v: ${first.parts[i].v}`} />
+                      </span>
+                      <span class="pts">
+                        <span data-sc="pts">{first.parts[i].pts}</span> / {SCORE_MAX[i]}
+                      </span>
+                    </span>
+                  </li>
+                ))
+              }
+            </ol>
+            <figcaption>{s.score.note}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="built" aria-labelledby="built-title">
+    <div class="sg-wrap">
+      <div class="sg-head">
+        <h2 id="built-title" data-reveal="mask" class="sg-h2">{s.builtTitle}</h2>
+        <p data-reveal class="wide">{s.builtIntro}</p>
+      </div>
+      <div class="built-grid">
+        <ul class="built-list">
+          {
+            s.built.map((b) => (
+              <li data-reveal>
+                <h3>
+                  {b.title}
+                  <span class="dot" aria-hidden="true">.</span>
+                </h3>
+                <p>{b.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <figure data-reveal class="code">
+          <figcaption>{s.handoffCaption}</figcaption>
+          <pre><code>{handoff.map((l) => <span class="ln" style={`--i: ${l.indent}`}>{l.parts.map((p) => (p.kind === 'key' ? <span class="k">{p.text}</span> : p.kind === 'label' ? <mark>{p.text}</mark> : p.text))}</span>)}</code></pre>
+        </figure>
+      </div>
+      <div class="tests">
+        <div class="tests-head">
+          <h3 data-reveal="mask">{s.tests.title}</h3>
+          <p data-reveal>{s.tests.body}</p>
+        </div>
+        <div class="tests-data">
+          <table data-reveal="bars" class="evals">
+            <thead>
+              <tr>
+                <th scope="col">{s.tests.skill}</th>
+                <th scope="col">{s.tests.with}</th>
+                <th scope="col">{s.tests.without}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                s.skills.map((k) => (
+                  <tr>
+                    <th scope="row">{k.title}</th>
+                    {[EVALS[k.id].with, EVALS[k.id].without].map((pct, i) => (
+                      <td>
+                        <span class="pct">{pct}%</span>
+                        <span class="meter" aria-hidden="true">
+                          <span class:list={['bar', { plain: i === 1 }]} data-bar="x" style={`--v: ${pct / 100}`} />
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p data-reveal class="when">{s.tests.when}</p>
+          <p data-reveal class="routing">{s.tests.routing}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install" aria-labelledby="install-title">
+    <div class="sg-wrap">
+      <div class="sg-head">
+        <h2 id="install-title" data-reveal="mask" class="sg-h2">{s.install.title}</h2>
+      </div>
+      <div class="ways">
+        <div data-reveal class="way">
+          <h3>{s.install.appTitle}</h3>
+          <p>{s.install.appNote}</p>
+          <ol class="steps">{s.install.appSteps.map((x) => <li>{x}</li>)}</ol>
+        </div>
+        <div data-reveal class="way">
+          <h3>{s.install.codeTitle}</h3>
+          <p>{s.install.codeNote}</p>
+          <pre class="cmd"><code>/plugin marketplace add <span class="arg">SimoneGuarneri/str-skills</span></code><code>/plugin install <span class="arg">str-skills@str-skills</span></code></pre>
+          <p>{s.install.noCommands}</p>
+        </div>
+      </div>
+      <div class="manual">
+        <h3 data-reveal>{s.install.manualTitle}</h3>
+        <ul data-reveal>{s.install.manual.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-title">
+    <div class="sg-wrap close-grid">
+      <div>
+        <h2 id="close-title" data-reveal="mask" class="sg-h2">{s.closeTitle}</h2>
+        <p data-reveal class="close-body">{s.closeBody}</p>
+        <div data-reveal class="ctas">
+          <a href={`${localizedPath(locale, '/')}#contact`} class="sg-btn btn-primary"
+            >{t(locale, 'cta')} <span aria-hidden="true">→</span></a
+          >
+          <a href={repo} target="_blank" rel="noopener" class="sg-btn btn-outline"
+            >{s.repo} <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+      <p data-reveal class="disclaimer">{s.disclaimer}</p>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  interface View {
+    id: string;
+    label: string;
+    verdict: string;
+    total: string;
+    parts: { v: number; pts: string }[];
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-score]').forEach((root) => {
+    const views: View[] = JSON.parse(root.dataset.score ?? '[]');
+    const one = (key: string) => root.querySelector<HTMLElement>(`[data-sc="${key}"]`)!;
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bar]'));
+    const pts = Array.from(root.querySelectorAll<HTMLElement>('[data-sc="pts"]'));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-example]'));
+    const show = (view: View) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.example === view.id)));
+      one('label').textContent = view.label;
+      one('total').textContent = view.total;
+      one('verdict').textContent = view.verdict;
+      view.parts.forEach((p, i) => {
+        bars[i].style.setProperty('--v', String(p.v));
+        pts[i].textContent = p.pts;
+      });
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const view = views.find((v) => v.id === b.dataset.example);
+        if (view) show(view);
+      }),
+    );
+    root.querySelector<HTMLElement>('.sg-switch')!.hidden = false;
+  });
+</script>
+
+<style>
+  /* ---- Intro: the title across the page, then the promise beside the skills folder ---- */
+  .intro {
+    padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 48px) 0;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(48px, 8vw, 120px);
+    line-height: .92;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+  }
+
+  .intro-row {
+    margin-top: clamp(32px, 5vw, 56px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px 64px;
+    align-items: end;
+  }
+
+  @media (min-width: 900px) {
+    .intro-row {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
+  .intro-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .lede {
+    margin: 0;
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.5;
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .licence {
+    margin: -12px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .ctas .sg-btn {
+    padding: 15px 26px;
+  }
+
+  .btn-primary {
+    background: var(--purple);
+    color: var(--white);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px) rotate(-2deg);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn-outline {
+    font-weight: 400;
+    border: 1.5px solid var(--ink);
+    color: inherit;
+  }
+
+  .btn-outline:hover {
+    transform: translateY(-3px) rotate(2deg);
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  /* The repository's skills/ folder as a file tree; each folder jumps to its skill. */
+  .tree {
+    font-family: var(--font-mono); /* taste-skill-ignore: literal repository paths */
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .tree-root {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* <code> takes its block's face and size, not the browser's default monospace. */
+  .tree code,
+  .code code,
+  .cmd code {
+    font: inherit;
+  }
+
+  .tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tree li::before {
+    content: '├── ' / '';
+    white-space: pre;
+    color: var(--muted);
+  }
+
+  .tree li:last-child::before {
+    content: '└── ' / '';
+  }
+
+  .tree a {
+    text-decoration-color: transparent;
+    transition: text-decoration-color .2s;
+  }
+
+  .tree a:hover {
+    text-decoration-color: var(--accent-ink);
+  }
+
+  .tree a:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ---- The four skills: name on the left, what it does on the right ---- */
+  .skills {
+    padding: clamp(96px, 12vw, 160px) clamp(20px, 5vw, 48px) 0;
+  }
+
+  .skills .sg-head {
+    margin-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  .skill-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(64px, 8vw, 112px);
+  }
+
+  .skill {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    scroll-margin-top: 96px;
+  }
+
+  /* Wide: the name holds beside its text while that scrolls past, as "How I work" on the home page. */
+  @media (min-width: 900px) {
+    .skill {
+      grid-template-columns: 5fr 7fr;
+      column-gap: 64px;
+      align-items: start;
+    }
+
+    .skill-name {
+      position: sticky;
+      top: 104px;
+    }
+  }
+
+  .skill-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .skill h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: .95;
+    letter-spacing: -.045em;
+  }
+
+  .id {
+    font-family: var(--font-mono); /* taste-skill-ignore: the skill's literal id, in <code> */
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--chip);
+  }
+
+  .skill-body {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: .4em;
+  }
+
+  .what {
+    margin: 0;
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.55;
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+
+  .lines {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .line {
+    display: grid;
+    gap: 6px;
+  }
+
+  @media (min-width: 560px) {
+    .line {
+      grid-template-columns: 15ch 1fr;
+      gap: 20px;
+      align-items: baseline;
+    }
+  }
+
+  dt {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--body);
+    max-width: 52ch;
+  }
+
+  /* The sample prompt as the message you would send (a block, so its label sits on its first line). */
+  .prompt {
+    display: block;
+    width: fit-content;
+    padding: 10px 16px;
+    border-radius: 18px 18px 18px 6px;
+    background: var(--chip);
+    color: var(--ink);
+  }
+
+  /* ---- How they connect, and the score: one dark field, as "What I'm building" ---- */
+  .flow {
+    margin-top: clamp(96px, 12vw, 160px);
+    padding: clamp(80px, 10vw, 140px) clamp(20px, 5vw, 48px);
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: clamp(28px, 4vw, 48px);
+  }
+
+  .wide {
+    max-width: 58ch;
+  }
+
+  .chain {
+    list-style: none;
+    margin: clamp(40px, 5vw, 64px) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chain li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .node {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(19px, 1.7vw, 22px);
+    letter-spacing: -.02em;
+    padding: 12px 22px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+  }
+
+  /* Narrow: a line down from the node above, its label beside it, an arrowhead at the end. */
+  .edge {
+    position: relative;
+    margin-left: 28px;
+    padding: 20px 0 20px 18px;
+    border-left: 1.5px solid currentColor;
+    font-size: 15px;
+  }
+
+  .edge::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    bottom: 0;
+    border: 5px solid transparent;
+    border-top: 8px solid currentColor;
+    border-bottom: 0;
+  }
+
+  /* Wide: one row, each label above its arrow. */
+  @media (min-width: 1100px) {
+    .chain,
+    .chain li {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .edge {
+      margin: 0 4px 0 0;
+      padding: 0 24px 10px;
+      min-width: 200px;
+      border-left: 0;
+      border-bottom: 1.5px solid currentColor;
+      text-align: center;
+      transform: translateY(-.9em);
+    }
+
+    .edge::after {
+      left: auto;
+      right: -4px;
+      bottom: -6px;
+      border: 5px solid transparent;
+      border-left: 8px solid currentColor;
+      border-right: 0;
+    }
+  }
+
+  .score {
+    margin-top: clamp(72px, 9vw, 128px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px 64px;
+  }
+
+  @media (min-width: 900px) {
+    .score {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+  }
+
+  .score-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .score-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(32px, 3.6vw, 52px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+
+  .score-head p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    max-width: 40ch;
+  }
+
+  /* The report's own look, as the Casadata fragment: a light panel in both themes. */
+  .panel {
+    margin: 0;
+    background: #f4f4f2;
+    color: #141414;
+    border-radius: 20px;
+    padding: clamp(20px, 2.6vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.6vw, 32px);
+  }
+
+  .panel p {
+    margin: 0;
+  }
+
+  .panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px 32px;
+  }
+
+  .panel-label {
+    font-size: 14px;
+    color: #5b5b5b;
+  }
+
+  .figure {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-sc='total'] {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(52px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+
+  .out-of {
+    font-size: 15px;
+    color: #5b5b5b;
+  }
+
+  .panel-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .verdict {
+    max-width: 34ch;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .parts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .part {
+    display: grid;
+    gap: 6px;
+  }
+
+  @media (min-width: 560px) {
+    .part {
+      grid-template-columns: 11.5rem 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+  }
+
+  .part-name {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Each track is as long as its part weighs (30 points = full width), the bar scaled to the points. */
+  .part-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .track {
+    position: relative;
+    flex: none;
+    width: calc(var(--w) * (100% - 5.5rem));
+    height: 14px;
+    border-radius: 3px;
+    background: #e6e5df;
+    overflow: hidden;
+  }
+
+  .track .bar {
+    position: absolute;
+    inset: 0;
+    background: var(--purple);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--v));
+    transition: transform .7s cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .pts {
+    font-size: 14px;
+    color: #5b5b5b;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-sc='pts'] {
+    font-weight: 600;
+    color: #141414;
+  }
+
+  .panel figcaption {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5b5b5b;
+  }
+
+  /* ---- How they're built: principles beside the handoff block, then the tests ---- */
+  .built {
+    padding: clamp(96px, 12vw, 160px) clamp(20px, 5vw, 48px) 0;
+  }
+
+  .built .sg-head {
+    margin-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  .built-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 56px 64px;
+  }
+
+  @media (min-width: 1000px) {
+    .built-grid {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+  }
+
+  .built-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .built-list h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+  }
+
+  .dot {
+    color: var(--accent-ink);
+  }
+
+  .built-list p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--body);
+    max-width: 46ch;
+  }
+
+  .code {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .code figcaption {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  /* An editor panel, dark in both themes: near-black on the light page, a step lighter on the dark one. */
+  .code pre {
+    margin: 0;
+    padding: clamp(20px, 2.6vw, 32px);
+    border-radius: 20px;
+    background: #141414;
+    color: #e6e5df;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* One block per line: long lines wrap under their own value, the copied text keeps its spaces. */
+  .ln {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-left: calc((var(--i) + 2) * 1ch);
+    text-indent: calc((var(--i) + 2) * -1ch);
+  }
+
+  :global(:root[data-theme='dark']) .code pre {
+    background: #1f1f22;
+  }
+
+  .k {
+    color: #b595ff;
+  }
+
+  .code mark {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  .tests {
+    margin-top: clamp(72px, 9vw, 128px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px 64px;
+  }
+
+  @media (min-width: 900px) {
+    .tests {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+  }
+
+  .tests-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tests-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(32px, 3.6vw, 52px);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+
+  .tests-head p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--body);
+    max-width: 46ch;
+  }
+
+  .tests-data {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .evals {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evals th,
+  .evals td {
+    padding: 16px 12px 16px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  .evals thead th {
+    padding-top: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .evals tbody th {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .evals td {
+    width: 30%;
+  }
+
+  .pct {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+
+  .meter {
+    position: relative;
+    display: block;
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--chip);
+    overflow: hidden;
+  }
+
+  .meter .bar {
+    position: absolute;
+    inset: 0;
+    background: var(--purple);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--v));
+  }
+
+  .meter .plain {
+    background: var(--muted);
+  }
+
+  .when {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .routing {
+    margin: 12px 0 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--body);
+    max-width: 58ch;
+  }
+
+  /* ---- Install: the yellow field, as Skills on the home page ---- */
+  .install {
+    margin-top: clamp(96px, 12vw, 160px);
+    padding: clamp(80px, 10vw, 140px) clamp(20px, 5vw, 48px);
+    background: var(--yellow);
+    color: var(--black);
+    border-radius: clamp(28px, 4vw, 48px);
+    scroll-margin-top: 72px;
+  }
+
+  .install .sg-head {
+    margin-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .ways {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 56px 64px;
+  }
+
+  @media (min-width: 900px) {
+    .ways {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .way {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .way h3,
+  .manual h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(32px, 3.6vw, 52px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--purple);
+  }
+
+  .way p,
+  .steps li,
+  .manual li {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    max-width: 46ch;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .steps li {
+    position: relative;
+    padding-left: 44px;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--black);
+    color: var(--yellow);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* The two commands, one per line; a click on a line selects all of it. */
+  .cmd {
+    margin: 0;
+    align-self: stretch;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: #141414;
+    color: #f4f4f2;
+    font-family: var(--font-mono); /* taste-skill-ignore: the literal commands to type */
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .cmd code {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  /* An argument wraps whole, never at the hyphen in str-skills. */
+  .cmd .arg {
+    white-space: nowrap;
+  }
+
+  .manual {
+    margin-top: clamp(72px, 9vw, 120px);
+  }
+
+  .manual h3 {
+    color: var(--black);
+  }
+
+  .manual ul {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px 48px;
+  }
+
+  @media (min-width: 900px) {
+    .manual ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ---- Close: the way to the contact form, the disclaimer beside it ---- */
+  .close {
+    padding: clamp(96px, 12vw, 160px) clamp(20px, 5vw, 48px) clamp(80px, 10vw, 140px);
+  }
+
+  .close-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px 64px;
+  }
+
+  @media (min-width: 900px) {
+    .close-grid {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+
+  .disclaimer {
+    margin: 0;
+    max-width: 62ch;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: var(--surface);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--body);
+  }
+
+  .close-body {
+    margin: 20px 0 32px;
+    font-size: clamp(19px, 1.7vw, 22px);
+    line-height: 1.55;
+    max-width: 44ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track .bar {
+      transition: none;
+    }
+  }
+</style>

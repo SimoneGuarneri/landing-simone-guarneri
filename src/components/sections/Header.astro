@@ -1,22 +1,25 @@
 ---
 import LangToggle from '../LangToggle.astro';
 import ThemeToggle from '../ThemeToggle.astro';
-import { t, type Locale } from '../../lib/i18n';
+import { localizedPath, t, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
+  /** Locale-neutral path of the page it heads; off the home page, logo and CTA lead back there. */
+  path?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, path = '/' } = Astro.props;
+const home = path === '/' ? '' : localizedPath(locale, '/');
 ---
 
 <header class="site-header">
   <div class="sg-wrap inner">
-    <a href="#top" class="logo sg-focus">sg<span class="dot">.</span><span class="visually-hidden"> {t(locale, 'logoLabel')}</span></a>
+    <a href={`${home}#top`} class="logo sg-focus">sg<span class="dot">.</span><span class="visually-hidden"> {t(locale, 'logoLabel')}</span></a>
     <div class="actions">
       <ThemeToggle locale={locale} />
-      <LangToggle locale={locale} path="/" />
-      <a href="#contact" class="cta sg-focus">{t(locale, 'cta')}</a>
+      <LangToggle locale={locale} path={path} />
+      <a href={`${home}#contact`} class="cta sg-focus">{t(locale, 'cta')}</a>
     </div>
   </div>
 </header>

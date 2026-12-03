@@ -48,10 +48,13 @@ const VARIANTS: Record<Kind, Variant> = {
     transition: `clip-path 1.1s ${IN_OUT}`,
     settle: 1200,
   },
-  // A bar chart: each bar grows from its baseline, a beat apart (the element itself stays put).
+  // A bar chart: each bar grows from its baseline (data-bar="x": from its left end), a beat
+  // apart (the element itself stays put).
   bars: {
     hide: (el) => {
-      el.querySelectorAll<HTMLElement>('[data-bar]').forEach((bar) => (bar.style.transform = 'scaleY(0)'));
+      el.querySelectorAll<HTMLElement>('[data-bar]').forEach(
+        (bar) => (bar.style.transform = bar.dataset.bar === 'x' ? 'scaleX(0)' : 'scaleY(0)'),
+      );
     },
     transition: '',
     settle: 1500,

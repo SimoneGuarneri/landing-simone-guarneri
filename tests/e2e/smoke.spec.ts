@@ -27,6 +27,27 @@ test('language toggle links to the counterpart page and marks the current one', 
   await expect(page.locator('html')).toHaveAttribute('lang', 'it');
 });
 
+test('str-skills page loads in both languages; its header leads back to the home page', async ({ page, baseURL }) => {
+  for (const [url, lang, home] of [
+    ['./str-skills/', 'it', './'],
+    ['./en/str-skills/', 'en', './en/'],
+  ] as const) {
+    const res = await page.goto(url);
+    expect(res?.ok()).toBe(true);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.locator('header .cta').click();
+    await expect(page).toHaveURL(new URL(`${home}#contact`, baseURL).href);
+  }
+});
+
+test('language toggle on the str-skills page links to its counterpart', async ({ page }) => {
+  await page.goto('./str-skills/');
+  await page.getByRole('navigation', { name: 'Lingua' }).getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/str-skills\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
 test('head has hreflang alternates for it, en and x-default', async ({ page }) => {
   await page.goto('./en/');
   const href = (lang: string) =>

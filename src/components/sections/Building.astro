@@ -2,10 +2,11 @@
 /**
  * "What I'm building": one dark field, each project a row — the name large on the left,
  * its status and description on the right. Casadata, the one with a public demo, also
- * shows a cropped fragment of its report beside its text.
+ * shows a cropped fragment of its report beside its text; a project with a page of its own
+ * (`path` in the copy) links to it.
  */
 import CasadataFragment from '../CasadataFragment.astro';
-import { t, type Locale } from '../../lib/i18n';
+import { localizedPath, t, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -33,6 +34,11 @@ const items = t(locale, 'build');
               <div data-reveal class="body">
                 <span class="tag">{b.tag}</span>
                 <p>{b.body}</p>
+                {'path' in b && (
+                  <a href={localizedPath(locale, b.path)} class="sg-btn more">
+                    {b.link} <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </div>
               {featured && (
                 <div data-reveal="picture" class="demo">
@@ -139,5 +145,19 @@ const items = t(locale, 'build');
     line-height: 1.55;
     max-width: 48ch;
     text-wrap: pretty;
+  }
+
+  .more {
+    margin-top: 6px;
+    padding: 13px 24px;
+    border: 1.5px solid currentColor;
+    color: inherit;
+  }
+
+  .more:hover {
+    transform: translateY(-3px) rotate(2deg);
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--black);
   }
 </style>

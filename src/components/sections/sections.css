@@ -53,3 +53,46 @@
   line-height: 1.55;
   max-width: 40ch;
 }
+
+/* Switch on a light product panel (Casadata's city switch, the str-skills score examples):
+   a grey track, the chosen option in ink. Hidden until the script that drives it runs. */
+.sg-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #e6e5df;
+}
+
+.sg-switch[hidden] {
+  display: none;
+}
+
+.sg-switch button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+
+.sg-switch button[aria-pressed='true'] {
+  background: #141414;
+  color: #fff;
+}
+
+.sg-switch button:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sg-switch button[aria-pressed='false']:hover {
+    background: #d8d7d0;
+  }
+}
