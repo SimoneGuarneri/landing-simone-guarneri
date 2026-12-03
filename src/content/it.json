@@ -230,7 +230,7 @@
         "ask": "Scrivimi l’annuncio per il mio bilocale a Trastevere",
         "under": "Uno script conta i caratteri di ogni campo, e il testo ti arriva solo quando rientra nei limiti.",
         "sample": {
-          "case": "Due dei sei titoli per Casa Gelsomino, casa inventata a Trastevere, con i caratteri contati dallo script (Airbnb ne accetta 50).",
+          "case": "Due dei sei titoli per Casa Gelsomino a Trastevere, con i caratteri contati dallo script (Airbnb ne accetta 50).",
           "rows": [
             {
               "label": "Terrazzo privato sui tetti • Trastevere • 2 camere",
@@ -274,7 +274,7 @@
         "ask": "Quanto rende un trilocale a Bologna su Airbnb?",
         "under": "Il punteggio lo calcola uno script Python, con un test su numeri controllati a mano.",
         "sample": {
-          "case": "Il margine operativo di un anno nei tre scenari, per il bilocale inventato di Bologna in rent to rent a 950 € al mese.",
+          "case": "Il margine operativo di un anno nei tre scenari, per il bilocale di Bologna in rent to rent a 950 € al mese.",
           "rows": [
             {
               "label": "Prudente",
@@ -299,7 +299,7 @@
         "ask": "Conviene comprare questo appartamento a 215.000 € con un mutuo al 70%?",
         "under": "Lo script dei conti non parte senza tariffa e occupazione; oltre i due appartamenti si ferma prima delle tasse e ti rimanda al commercialista.",
         "sample": {
-          "case": "L’acquisto inventato a Padova con mutuo al 70%: un anno, dal margine al netto.",
+          "case": "L’acquisto a Padova con mutuo al 70%: un anno, dal margine al netto.",
           "head": "No, così finanziato.",
           "rows": [
             {
@@ -327,8 +327,8 @@
     "flowRisk": "rischio normativo",
     "flowHandoff": "blocco str_handoff",
     "score": {
-      "title": "Il punteggio, su due case inventate",
-      "intro": "Due esempi del repository, con dati di fantasia. Il punteggio giudica l’immobile prima di mutuo e tasse; a quelli pensa l’analisi dell’investimento.",
+      "title": "Due case, due punteggi",
+      "intro": "Sono i due esempi del repository. Il punteggio giudica l’immobile prima di mutuo e tasse; a quelli pensa l’analisi dell’investimento.",
       "switchLabel": "Esempio",
       "outOf": "su 100",
       "parts": [
@@ -372,7 +372,7 @@
         "body": "Punteggio, calcolo dell’investimento e conteggio dei caratteri sono script Python con la sola libreria standard, e ognuno ha un test costruito su numeri verificati a mano."
       }
     ],
-    "handoffCaption": "Il blocco che la ricerca di mercato passa all’analisi dell’investimento (esempio inventato):",
+    "handoffCaption": "Il blocco che la ricerca di mercato passa all’analisi dell’investimento, dall’esempio di Bologna:",
     "tests": {
       "title": "Come le ho testate",
       "body": "Ogni caso di test è una richiesta realistica con una lista di cose che una buona risposta deve fare, per esempio «nessun titolo inglese oltre i 50 caratteri». La stessa richiesta va a Claude due volte, con la skill e senza, e un modello corregge le due risposte sulla stessa lista: la percentuale è la parte di controlli superati. Una skill resta solo se batte Claude da solo.",
@@ -401,7 +401,11 @@
         "Il report esce in Markdown; la versione PDF richiede Playwright, quindi va chiesta in Claude Code o in un agente dove è installato."
       ]
     },
-    "disclaimer": "Non è consulenza legale, fiscale o finanziaria. Checklist e conti escono con le fonti linkate; prima di affidarti a qualcosa che conta, verifica con un commercialista o con il tuo comune.",
+    "disclaimer": {
+      "title": "Non è consulenza legale, fiscale o finanziaria.",
+      "body": "Checklist e conti arrivano con le fonti linkate, ma prima di decidere verifica sempre con un professionista: commercialista, avvocato o consulente finanziario.",
+      "examples": "Le case e le cifre degli esempi sono di fantasia."
+    },
     "closeTitle": "Hai un caso da provare?",
     "closeBody": "Se gestisci affitti brevi in Italia o costruisci strumenti per chi lo fa, mi interessa sapere come se la cavano sul tuo caso."
   },

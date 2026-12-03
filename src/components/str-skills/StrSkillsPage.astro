@@ -313,7 +313,11 @@ const handoff = HANDOFF.trimEnd()
           >
         </div>
       </div>
-      <p data-reveal class="disclaimer">{s.disclaimer}</p>
+      <div data-reveal class="disclaimer">
+        <p><strong>{s.disclaimer.title}</strong></p>
+        <p>{s.disclaimer.body}</p>
+        <p class="disclaimer-note">{s.disclaimer.examples}</p>
+      </div>
     </div>
   </section>
 </SiteLayout>
@@ -1305,15 +1309,33 @@ const handoff = HANDOFF.trimEnd()
     }
   }
 
+  /* Framed and led by its title, so it reads as part of the page rather than small print. */
   .disclaimer {
-    margin: 0;
     max-width: 62ch;
-    padding: 18px 22px;
+    padding: 20px 24px;
     border-radius: 16px;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
     background: var(--surface);
     font-size: 16px;
     line-height: 1.55;
     color: var(--body);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .disclaimer p {
+    margin: 0;
+  }
+
+  .disclaimer strong {
+    font-size: 17px;
+    color: var(--ink);
+  }
+
+  .disclaimer-note {
+    font-size: 15px;
+    color: var(--muted);
   }
 
   .close-body {

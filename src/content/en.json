@@ -230,7 +230,7 @@
         "ask": "Write the listing for my one-bedroom flat in Trastevere",
         "under": "A script counts the characters in every field, and the text reaches you only once it fits.",
         "sample": {
-          "case": "Two of the six titles for Casa Gelsomino, a made-up flat in Trastevere, with the characters the script counted (Airbnb takes 50).",
+          "case": "Two of the six titles for Casa Gelsomino in Trastevere, with the characters the script counted (Airbnb takes 50).",
           "rows": [
             {
               "label": "Private Roof Terrace • AC • Trastevere 2BR",
@@ -274,7 +274,7 @@
         "ask": "How much would a two-bedroom flat in Bologna make on Airbnb?",
         "under": "A Python script works out the score, with a self-test built on numbers checked by hand.",
         "sample": {
-          "case": "Operating margin over one year in the three scenarios, for the made-up rent-to-rent flat in Bologna at €950 a month.",
+          "case": "Operating margin over one year in the three scenarios, for the rent-to-rent flat in Bologna at €950 a month.",
           "rows": [
             {
               "label": "Conservative",
@@ -299,7 +299,7 @@
         "ask": "Is this flat worth buying at €215k with a 70% mortgage?",
         "under": "The calculator won’t run without a nightly rate and occupancy; past two apartments it stops before tax and sends you to an accountant.",
         "sample": {
-          "case": "The made-up purchase in Padova with a 70% mortgage: one year, from margin to net.",
+          "case": "The purchase in Padova with a 70% mortgage: one year, from margin to net.",
           "head": "No, as financed.",
           "rows": [
             {
@@ -327,8 +327,8 @@
     "flowRisk": "regulation risk",
     "flowHandoff": "str_handoff block",
     "score": {
-      "title": "The score, on two made-up flats",
-      "intro": "Two examples from the repo, with invented data. The score rates the property before mortgage and tax, which are the deal analysis’s job.",
+      "title": "Two flats, two scores",
+      "intro": "These are the two examples in the repo. The score rates the property before mortgage and tax, which are the deal analysis’s job.",
       "switchLabel": "Example",
       "outOf": "out of 100",
       "parts": [
@@ -372,7 +372,7 @@
         "body": "The score, the deal calculator and the character counter are Python scripts using only the standard library, each with a self-test built on numbers checked by hand."
       }
     ],
-    "handoffCaption": "The block market research hands to the deal analysis (invented example):",
+    "handoffCaption": "The block market research hands to the deal analysis, from the Bologna example:",
     "tests": {
       "title": "How I tested them",
       "body": "Each test case is a realistic request with a list of things a good answer has to do, like “no English title over 50 characters”. The same request goes to Claude twice, with the skill and without, and a model grades both answers against the same list: the percentage is the share of checks passed. A skill stays only if it beats plain Claude.",
@@ -401,7 +401,11 @@
         "Reports come out in Markdown; the PDF version needs Playwright, so ask for it in Claude Code or in an agent that has it installed."
       ]
     },
-    "disclaimer": "Not legal, tax or financial advice. Checklists and figures come with their sources linked; before you rely on anything that matters, check it with an accountant (commercialista) or your comune.",
+    "disclaimer": {
+      "title": "Not legal, tax or financial advice.",
+      "body": "Checklists and figures come with their sources linked, but before you decide, always check with a professional: an accountant, a lawyer or a financial adviser.",
+      "examples": "The homes and figures in the examples are made up."
+    },
     "closeTitle": "Got a case to try?",
     "closeBody": "If you run short-term rentals in Italy or build tools for people who do, I’d like to hear how they hold up on your case."
   },
