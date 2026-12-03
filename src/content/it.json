@@ -90,7 +90,7 @@
     {
       "tag": "Open source",
       "title": "Strumenti AI",
-      "body": "Quattro skill di Claude per gli affitti brevi: annunci, adempimenti, ricerche di mercato e conti con le tasse italiane.",
+      "body": "Quattro skill AI per gli affitti brevi, al meglio con Claude: annunci, adempimenti, ricerche di mercato e conti con le tasse italiane.",
       "path": "/str-skills/",
       "link": "Scopri le skill"
     }
@@ -206,11 +206,12 @@
   },
   "strSkills": {
     "meta": {
-      "title": "Skill di Claude per gli affitti brevi",
-      "description": "Quattro skill open source per Claude, pensate per gli affitti brevi in Italia: annunci, adempimenti con la fonte ufficiale, ricerche di mercato e conti con le tasse italiane."
+      "title": "Skill AI per gli affitti brevi",
+      "description": "Quattro skill AI open source per gli affitti brevi in Italia, al meglio con Claude: annunci, adempimenti con la fonte ufficiale, ricerche di mercato e conti con le tasse italiane."
     },
     "kicker": "str-skills · open source, licenza MIT",
-    "title": "Skill di Claude per gli affitti brevi",
+    "title": "Skill AI per gli affitti brevi",
+    "claim": "Funzionano al meglio con Claude",
     "lede": "Quattro skill che ho scritto per le case che gestisco. Una scrive l’annuncio, una elenca gli adempimenti con la fonte ufficiale di ogni regola, una stima quanto può rendere un immobile e l’ultima porta un investimento dal lordo al netto, tasse italiane comprese. Non servono chiavi API.",
     "repo": "Il codice su GitHub",
     "skillsTitle": "Le quattro skill",

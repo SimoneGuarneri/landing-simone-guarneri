@@ -90,7 +90,7 @@
     {
       "tag": "Open source",
       "title": "AI tools",
-      "body": "Four Claude skills for short-term rentals: listings, compliance, market research and deals worked out under Italian tax.",
+      "body": "Four AI skills for short-term rentals, at their best with Claude: listings, compliance, market research and deals worked out under Italian tax.",
       "path": "/str-skills/",
       "link": "See the skills"
     }
@@ -206,11 +206,12 @@
   },
   "strSkills": {
     "meta": {
-      "title": "Claude skills for short-term rentals",
-      "description": "Four open-source Claude skills for short-term rentals in Italy: listings, compliance with official sources, market research and deals worked out under Italian tax."
+      "title": "AI skills for short-term rentals",
+      "description": "Four open-source AI skills for short-term rentals in Italy, at their best with Claude: listings, compliance with official sources, market research and deals worked out under Italian tax."
     },
     "kicker": "str-skills · open source, MIT licence",
-    "title": "Claude skills for short-term rentals",
+    "title": "AI skills for short-term rentals",
+    "claim": "Works best with Claude",
     "lede": "Four skills I wrote for the homes I manage. One writes the listing, one lists every legal duty with the official source behind it, one estimates what a property could earn, and the last takes a deal from gross to net, Italian tax included. No API keys needed.",
     "repo": "The code on GitHub",
     "skillsTitle": "The four skills",

@@ -1,6 +1,6 @@
 ---
 /**
- * /str-skills/ (it) and /en/str-skills/: the four Claude skills for short-term rentals in
+ * /str-skills/ (it) and /en/str-skills/: the four AI skills for short-term rentals in
  * github.com/SimoneGuarneri/str-skills, on the home's header, footer and motion (SiteLayout).
  * Copy: `strSkills` in it.json / en.json; figures and the handoff block: src/lib/str-skills.ts.
  * The score panel switches between the two synthetic examples the way the Casadata fragment
@@ -23,6 +23,8 @@ const repo = `${contacts.githubUrl}/str-skills`;
 const examples = `${repo}#what-the-output-looks-like`;
 const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
 const titleOf = Object.fromEntries(s.skills.map((k) => [k.id, k.title]));
+/** The title split around hyphenated words (odd parts), kept whole so "short-term" never breaks at its hyphen. */
+const titleParts = s.title.split(/(\S+-\S+)/);
 
 /** Everything the score switch swaps in, per example. */
 const views = SCORES.map((e) => {
@@ -47,7 +49,10 @@ const handoff = HANDOFF.trimEnd()
 <SiteLayout locale={locale} path={path} title={`${s.meta.title}, Simone Guarneri`} description={s.meta.description}>
   <section class="intro" aria-labelledby="str-title">
     <div class="sg-wrap">
-      <h1 id="str-title" data-reveal="mask" class="title">{s.title}</h1>
+      <h1 id="str-title" data-reveal="mask" class="title">
+        {titleParts.map((part, i) => (i % 2 ? <span class="whole">{part}</span> : part))}
+      </h1>
+      <p data-reveal class="claim">{s.claim}</p>
       <div class="intro-row">
         <div data-reveal class="intro-copy">
           <p class="lede">{s.lede}</p>
@@ -380,6 +385,20 @@ const handoff = HANDOFF.trimEnd()
     line-height: .92;
     letter-spacing: -.045em;
     text-wrap: balance;
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+
+  /* The one claim beside the title: the assistant they are written and tested for. */
+  .claim {
+    margin: clamp(16px, 2vw, 24px) 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(22px, 2.6vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -.02em;
   }
 
   .intro-row {

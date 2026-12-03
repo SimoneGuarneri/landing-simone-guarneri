@@ -19,11 +19,11 @@ Simone's in-development software layer on top of channel managers that optimizes
 Simone's in-development data aggregator for short-term rental market research.
 
 **str-skills**:
-Simone's open-source set of four Claude skills for short-term rentals in Italy: listings, compliance, market research and deal analysis.
+Simone's open-source set of four AI skills for short-term rentals in Italy: listings, compliance, market research and deal analysis. They work best with Claude.
 
-**Claude skill**:
-A folder of instructions and scripts that Claude loads for one kind of task; each of the four in str-skills is one. Not the same as Simone's own skills, the home page's Competenze section. "Skill di Claude" in Italian copy.
-_Avoid_: Skills (alone, as a page or section title), agent
+**AI skill**:
+A folder of instructions and scripts that an AI assistant loads for one kind of task; each of the four in str-skills is one, written for Claude and at its best there. Not the same as Simone's own skills, the home page's Competenze section. "Skill AI" in Italian copy.
+_Avoid_: Skills (alone, as a page or section title), Claude skill or agent skill in titles (an Owner reads "AI" more easily)
 
 ## People and things
 
