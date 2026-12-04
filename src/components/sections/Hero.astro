@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { ageOn } from '../../lib/age';
 import { contacts, imageFor } from '../../lib/content/astro';
-import { t, type Locale } from '../../lib/i18n';
+import { localizedPath, t, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -60,6 +60,9 @@ const age = ageOn(contacts.birthDate);
           <a href="#contact" class="sg-btn btn-primary">{t(locale, 'cta')} <span aria-hidden="true">→</span></a>
           <a href={contacts.casadataDemoUrl} target="_blank" rel="noopener" class="sg-btn btn-outline"
             >{t(locale, 'ctaDemo')} <span aria-hidden="true">↗</span></a
+          >
+          <a href={localizedPath(locale, '/str-skills/')} class="sg-btn btn-outline"
+            >{t(locale, 'ctaSkills')} <span aria-hidden="true">→</span></a
           >
         </div>
       </div>
