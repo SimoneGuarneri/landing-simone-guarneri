@@ -1,11 +1,13 @@
 ---
 /**
  * "What I'm building": one dark field, each project a row — the name large on the left,
- * its status and description on the right. Casadata, the one with a public demo, also
- * shows a cropped fragment of its report beside its text; a project with a page of its own
- * (`path` in the copy) links to it.
+ * its status and description on the right. Casadata and the AI tools show a piece of their
+ * output beside the text instead: Casadata's report, and the skills' score panel. A project
+ * with a page of its own (`path` in the copy) links to it; Casadata links to its demo, as the hero does.
  */
 import CasadataFragment from '../CasadataFragment.astro';
+import ScorePanel from '../str-skills/ScorePanel.astro';
+import { contacts } from '../../lib/content/astro';
 import { localizedPath, t, type Locale } from '../../lib/i18n';
 
 interface Props {
@@ -25,9 +27,9 @@ const items = t(locale, 'build');
     <ul class="rows">
       {
         items.map((b) => {
-          const featured = b.title === 'Casadata';
+          const demo = b.title === 'Casadata' ? 'casadata' : 'path' in b ? 'skills' : undefined;
           return (
-            <li class:list={['row', { featured }]}>
+            <li class:list={['row', { featured: demo }]}>
               <div class="name">
                 <h3 data-reveal="mask">{b.title}</h3>
               </div>
@@ -39,10 +41,19 @@ const items = t(locale, 'build');
                     {b.link} <span aria-hidden="true">→</span>
                   </a>
                 )}
+                {demo === 'casadata' && (
+                  <a href={contacts.casadataDemoUrl} target="_blank" rel="noopener" class="sg-btn more">
+                    {t(locale, 'ctaDemo')} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
-              {featured && (
+              {demo && (
                 <div data-reveal="picture" class="demo">
-                  <CasadataFragment locale={locale} />
+                  {demo === 'casadata' ? (
+                    <CasadataFragment locale={locale} />
+                  ) : (
+                    <ScorePanel locale={locale} caption="report" />
+                  )}
                 </div>
               )}
             </li>
@@ -88,7 +99,7 @@ const items = t(locale, 'build');
       align-items: start;
     }
 
-    /* Casadata: name and text stack on the left, its report fragment fills the right. */
+    /* Name and text stack on the left, the project's output fills the right. */
     .featured {
       grid-template-rows: auto 1fr;
       row-gap: 20px;

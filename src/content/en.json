@@ -352,7 +352,8 @@
           "verdict": "Strong as a property, but the deal analysis says “no, as financed”: between the mortgage and cedolare secca the base case loses €1,741 a year after tax. At 45% down it turns positive."
         }
       },
-      "note": "Regulation scores 5 of 15 in both: it stays penalised until someone verifies it."
+      "note": "Regulation scores 5 of 15 in both: it stays penalised until someone verifies it.",
+      "open": "Open the full report"
     },
     "builtTitle": "How they’re built",
     "builtIntro": "Ask a chatbot what an Italian host has to do and you get a confident answer that’s half right: last year’s tourist-tax rate, the old four-apartment threshold, nothing about ISTAT reporting working differently in every region. That’s why these skills don’t answer from memory.",

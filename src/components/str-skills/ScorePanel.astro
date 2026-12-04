@@ -1,0 +1,295 @@
+---
+/**
+ * str-market-research's potential score for the repo's two examples, in the report's own look: a light
+ * panel with a switch (Bologna, Padova), the total, the verdict and the five parts as bars. The
+ * /str-skills/ page shows it with its note on the rules; the home, beside the AI tools, with a link to
+ * the example's full report. Figures: src/lib/str-skills.ts. Without the script it is the Bologna
+ * example with no switch.
+ */
+import { contacts } from '../../lib/content/astro';
+import { t, type Locale } from '../../lib/i18n';
+import { SCORE_MAX, SCORES, total } from '../../lib/str-skills';
+
+interface Props {
+  locale: Locale;
+  /** Under the panel: the note on the rules, or a link to the example's full report. */
+  caption?: 'note' | 'report';
+}
+
+const { locale, caption = 'note' } = Astro.props;
+const s = t(locale, 'strSkills').score;
+const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
+
+/** Everything the switch swaps in, per example. */
+const views = SCORES.map((e) => {
+  const copy = s.examples[e.id];
+  return {
+    id: e.id,
+    name: copy.name,
+    label: `${copy.name} · ${copy.place}`,
+    verdict: copy.verdict,
+    total: String(total(e)),
+    href: `${contacts.githubUrl}/str-skills/blob/main/${e.report}`,
+    parts: e.points.map((p, i) => ({ v: +(p / SCORE_MAX[i]).toFixed(3), pts: num(p) })),
+  };
+});
+const first = views[0];
+---
+
+<figure class="panel" data-ui data-score={JSON.stringify(views)}>
+  <div class="panel-top">
+    <div>
+      <div class="slot">
+        <p class="panel-label" data-sc="label">{first.label}</p>
+        {views.map((v) => <p class="panel-label ghost" aria-hidden="true">{v.label}</p>)}
+      </div>
+      <p class="figure">
+        <span data-sc="total">{first.total}</span>
+        <span class="out-of">{s.outOf}</span>
+      </p>
+    </div>
+    <div class="panel-side">
+      <div class="sg-switch" role="group" aria-label={s.switchLabel} hidden>
+        {
+          views.map((v, i) => (
+            <button type="button" data-example={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {v.name}
+            </button>
+          ))
+        }
+      </div>
+      <div class="slot">
+        <p class="verdict" data-sc="verdict" aria-live="polite">{first.verdict}</p>
+        {views.map((v) => <p class="verdict ghost" aria-hidden="true">{v.verdict}</p>)}
+      </div>
+    </div>
+  </div>
+  <ol data-reveal="bars" class="parts">
+    {
+      s.parts.map((name, i) => (
+        <li class="part">
+          <span class="part-name">{name}</span>
+          <span class="part-bar">
+            <span class="track" style={`--w: ${SCORE_MAX[i] / SCORE_MAX[0]}`} aria-hidden="true">
+              <span class="bar" data-bar="x" style={`--v: ${first.parts[i].v}`} />
+            </span>
+            <span class="pts">
+              <span data-sc="pts">{first.parts[i].pts}</span> / {SCORE_MAX[i]}
+            </span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>
+    {
+      caption === 'note' ? (
+        s.note
+      ) : (
+        <a href={first.href} target="_blank" rel="noopener" class="open" data-sc="open">
+          {s.open} <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  interface View {
+    id: string;
+    label: string;
+    verdict: string;
+    total: string;
+    href: string;
+    parts: { v: number; pts: string }[];
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-score]').forEach((root) => {
+    const views: View[] = JSON.parse(root.dataset.score ?? '[]');
+    const one = (key: string) => root.querySelector<HTMLElement>(`[data-sc="${key}"]`);
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bar]'));
+    const pts = Array.from(root.querySelectorAll<HTMLElement>('[data-sc="pts"]'));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-example]'));
+    const show = (view: View) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.example === view.id)));
+      one('label')!.textContent = view.label;
+      one('total')!.textContent = view.total;
+      one('verdict')!.textContent = view.verdict;
+      one('open')?.setAttribute('href', view.href);
+      view.parts.forEach((p, i) => {
+        bars[i].style.setProperty('--v', String(p.v));
+        pts[i].textContent = p.pts;
+      });
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const view = views.find((v) => v.id === b.dataset.example);
+        if (view) show(view);
+      }),
+    );
+    root.querySelector<HTMLElement>('.sg-switch')!.hidden = false;
+  });
+</script>
+
+<style>
+  /* The report's own look, as the Casadata fragment: a light panel in both themes. */
+  .panel {
+    margin: 0;
+    background: #f4f4f2;
+    color: #141414;
+    border-radius: 20px;
+    padding: clamp(20px, 2.6vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.6vw, 32px);
+  }
+
+  .panel p {
+    margin: 0;
+  }
+
+  .panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px 32px;
+  }
+
+  /* The texts the switch swaps share a cell with every example's version, unseen: the panel
+     keeps the longest one's size on both tabs, so nothing below it moves. */
+  .slot {
+    display: grid;
+  }
+
+  .slot > * {
+    grid-area: 1 / 1;
+  }
+
+  .ghost {
+    visibility: hidden;
+  }
+
+  .panel-label {
+    font-size: 14px;
+    color: #5b5b5b;
+  }
+
+  .figure {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-sc='total'] {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(52px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+
+  .out-of {
+    font-size: 15px;
+    color: #5b5b5b;
+  }
+
+  .panel-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .verdict {
+    max-width: 34ch;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .parts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .part {
+    display: grid;
+    gap: 6px;
+  }
+
+  @media (min-width: 560px) {
+    .part {
+      grid-template-columns: 11.5rem 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+  }
+
+  .part-name {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Each track is as long as its part weighs (30 points = full width), the bar scaled to the points. */
+  .part-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .track {
+    position: relative;
+    flex: none;
+    width: calc(var(--w) * (100% - 5.5rem));
+    height: 14px;
+    border-radius: 3px;
+    background: #e6e5df;
+    overflow: hidden;
+  }
+
+  .track .bar {
+    position: absolute;
+    inset: 0;
+    background: var(--purple);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--v));
+    transition: transform .7s cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .pts {
+    font-size: 14px;
+    color: #5b5b5b;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-sc='pts'] {
+    font-weight: 600;
+    color: #141414;
+  }
+
+  .panel figcaption {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5b5b5b;
+  }
+
+  .open {
+    font-size: 15px;
+    font-weight: 500;
+    color: #141414;
+    text-underline-offset: .2em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track .bar {
+      transition: none;
+    }
+  }
+</style>

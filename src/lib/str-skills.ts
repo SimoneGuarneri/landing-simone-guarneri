@@ -10,15 +10,14 @@ export const SCORE_MAX = [30, 25, 20, 15, 10] as const;
 export interface ScoreExample {
   id: 'bologna' | 'padova';
   points: readonly number[];
+  /** The example's full report, as a path in the str-skills repository. */
+  report: string;
 }
 
-/**
- * The two synthetic examples: str-market-research/examples/synthetic-bologna/report.md and
- * str-deal-analyzer/examples/synthetic-padova/report.md.
- */
+/** The two synthetic examples, from the reports they link to. */
 export const SCORES: readonly ScoreExample[] = [
-  { id: 'bologna', points: [0, 4.7, 14.9, 5, 6.3] },
-  { id: 'padova', points: [30, 25, 14.1, 5, 6.1] },
+  { id: 'bologna', points: [0, 4.7, 14.9, 5, 6.3], report: 'skills/str-market-research/examples/synthetic-bologna/report.md' },
+  { id: 'padova', points: [30, 25, 14.1, 5, 6.1], report: 'skills/str-deal-analyzer/examples/synthetic-padova/report.md' },
 ];
 
 /** The headline score, as the reports round it. */

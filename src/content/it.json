@@ -352,7 +352,8 @@
           "verdict": "Buono come immobile, ma l’analisi dell’investimento dice «no, così finanziato»: tra mutuo e cedolare il caso base perde 1.741 € l’anno dopo le tasse. Con il 45% di anticipo torna in positivo."
         }
       },
-      "note": "Le regole valgono 5 su 15 in tutti e due i casi: finché nessuno le verifica, restano penalizzate."
+      "note": "Le regole valgono 5 su 15 in tutti e due i casi: finché nessuno le verifica, restano penalizzate.",
+      "open": "Apri il report completo"
     },
     "builtTitle": "Come sono fatte",
     "builtIntro": "Chiedi a un chatbot cosa deve fare un host in Italia e ti risponde sicuro, ma giusto a metà: la tassa di soggiorno dell’anno scorso, la vecchia soglia dei quattro appartamenti, niente sulle comunicazioni ISTAT che cambiano da regione a regione. Per questo le skill non rispondono a memoria.",

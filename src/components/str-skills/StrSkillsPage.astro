@@ -3,13 +3,13 @@
  * /str-skills/ (it) and /en/str-skills/: the four AI skills for short-term rentals in
  * github.com/SimoneGuarneri/str-skills, on the home's header, footer and motion (SiteLayout).
  * Copy: `strSkills` in it.json / en.json; figures and the handoff block: src/lib/str-skills.ts.
- * The score panel switches between the two synthetic examples the way the Casadata fragment
- * switches city; without the script it shows the first example and no switch.
+ * The score panel (ScorePanel.astro) is shared with the home's AI tools row.
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { contacts } from '../../lib/content/astro';
 import { localizedPath, t, type Locale } from '../../lib/i18n';
-import { EVALS, HANDOFF, SCORE_MAX, SCORES, tokens, total } from '../../lib/str-skills';
+import { EVALS, HANDOFF, tokens } from '../../lib/str-skills';
+import ScorePanel from './ScorePanel.astro';
 
 interface Props {
   locale: Locale;
@@ -21,26 +21,11 @@ const s = t(locale, 'strSkills');
 const repo = `${contacts.githubUrl}/str-skills`;
 /** The README section that holds each skill's sample in a collapsible block; keep in step with its heading. */
 const examples = `${repo}#what-the-output-looks-like`;
-const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
 const titleOf = Object.fromEntries(s.skills.map((k) => [k.id, k.title]));
 /** The title's last word carries the claim pill; before it, hyphenated words (odd parts) stay whole so "short-term" never breaks at its hyphen. */
 const titleWords = s.title.split(' ');
 const lastWord = titleWords.pop();
 const titleParts = `${titleWords.join(' ')} `.split(/(\S+-\S+)/);
-
-/** Everything the score switch swaps in, per example. */
-const views = SCORES.map((e) => {
-  const copy = s.score.examples[e.id];
-  return {
-    id: e.id,
-    name: copy.name,
-    label: `${copy.name} · ${copy.place}`,
-    verdict: copy.verdict,
-    total: String(total(e)),
-    parts: e.points.map((p, i) => ({ v: +(p / SCORE_MAX[i]).toFixed(3), pts: num(p) })),
-  };
-});
-const first = views[0];
 
 /** The handoff block, line by line: leading spaces kept (for copying), indent drives the wrap. */
 const handoff = HANDOFF.trimEnd()
@@ -173,47 +158,7 @@ const handoff = HANDOFF.trimEnd()
           <p data-reveal>{s.score.intro}</p>
         </div>
         <div data-reveal="picture">
-          <figure class="panel" data-ui data-score={JSON.stringify(views)}>
-            <div class="panel-top">
-              <div>
-                <p class="panel-label" data-sc="label">{first.label}</p>
-                <p class="figure">
-                  <span data-sc="total">{first.total}</span>
-                  <span class="out-of">{s.score.outOf}</span>
-                </p>
-              </div>
-              <div class="panel-side">
-                <div class="sg-switch" role="group" aria-label={s.score.switchLabel} hidden>
-                  {
-                    views.map((v, i) => (
-                      <button type="button" data-example={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                        {v.name}
-                      </button>
-                    ))
-                  }
-                </div>
-                <p class="verdict" data-sc="verdict" aria-live="polite">{first.verdict}</p>
-              </div>
-            </div>
-            <ol data-reveal="bars" class="parts">
-              {
-                s.score.parts.map((name, i) => (
-                  <li class="part">
-                    <span class="part-name">{name}</span>
-                    <span class="part-bar">
-                      <span class="track" style={`--w: ${SCORE_MAX[i] / SCORE_MAX[0]}`} aria-hidden="true">
-                        <span class="bar" data-bar="x" style={`--v: ${first.parts[i].v}`} />
-                      </span>
-                      <span class="pts">
-                        <span data-sc="pts">{first.parts[i].pts}</span> / {SCORE_MAX[i]}
-                      </span>
-                    </span>
-                  </li>
-                ))
-              }
-            </ol>
-            <figcaption>{s.score.note}</figcaption>
-          </figure>
+          <ScorePanel locale={locale} />
         </div>
       </div>
     </div>
@@ -340,40 +285,6 @@ const handoff = HANDOFF.trimEnd()
   </section>
 </SiteLayout>
 
-<script>
-  interface View {
-    id: string;
-    label: string;
-    verdict: string;
-    total: string;
-    parts: { v: number; pts: string }[];
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-score]').forEach((root) => {
-    const views: View[] = JSON.parse(root.dataset.score ?? '[]');
-    const one = (key: string) => root.querySelector<HTMLElement>(`[data-sc="${key}"]`)!;
-    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bar]'));
-    const pts = Array.from(root.querySelectorAll<HTMLElement>('[data-sc="pts"]'));
-    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-example]'));
-    const show = (view: View) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.example === view.id)));
-      one('label').textContent = view.label;
-      one('total').textContent = view.total;
-      one('verdict').textContent = view.verdict;
-      view.parts.forEach((p, i) => {
-        bars[i].style.setProperty('--v', String(p.v));
-        pts[i].textContent = p.pts;
-      });
-    };
-    buttons.forEach((b) =>
-      b.addEventListener('click', () => {
-        const view = views.find((v) => v.id === b.dataset.example);
-        if (view) show(view);
-      }),
-    );
-    root.querySelector<HTMLElement>('.sg-switch')!.hidden = false;
-  });
-</script>
 
 <style>
   /* ---- Intro: the title across the page, then the promise beside the skills folder ---- */
@@ -875,140 +786,6 @@ const handoff = HANDOFF.trimEnd()
     max-width: 40ch;
   }
 
-  /* The report's own look, as the Casadata fragment: a light panel in both themes. */
-  .panel {
-    margin: 0;
-    background: #f4f4f2;
-    color: #141414;
-    border-radius: 20px;
-    padding: clamp(20px, 2.6vw, 32px);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(24px, 2.6vw, 32px);
-  }
-
-  .panel p {
-    margin: 0;
-  }
-
-  .panel-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px 32px;
-  }
-
-  .panel-label {
-    font-size: 14px;
-    color: #5b5b5b;
-  }
-
-  .figure {
-    margin-top: 6px;
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  [data-sc='total'] {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(52px, 5vw, 72px);
-    line-height: 1;
-    letter-spacing: -.04em;
-  }
-
-  .out-of {
-    font-size: 15px;
-    color: #5b5b5b;
-  }
-
-  .panel-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .verdict {
-    max-width: 34ch;
-    font-size: 16px;
-    line-height: 1.45;
-  }
-
-  .parts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .part {
-    display: grid;
-    gap: 6px;
-  }
-
-  @media (min-width: 560px) {
-    .part {
-      grid-template-columns: 11.5rem 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-  }
-
-  .part-name {
-    font-size: 15px;
-    font-weight: 500;
-  }
-
-  /* Each track is as long as its part weighs (30 points = full width), the bar scaled to the points. */
-  .part-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .track {
-    position: relative;
-    flex: none;
-    width: calc(var(--w) * (100% - 5.5rem));
-    height: 14px;
-    border-radius: 3px;
-    background: #e6e5df;
-    overflow: hidden;
-  }
-
-  .track .bar {
-    position: absolute;
-    inset: 0;
-    background: var(--purple);
-    transform-origin: 0 50%;
-    transform: scaleX(var(--v));
-    transition: transform .7s cubic-bezier(.16, 1, .3, 1);
-  }
-
-  .pts {
-    font-size: 14px;
-    color: #5b5b5b;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-
-  [data-sc='pts'] {
-    font-weight: 600;
-    color: #141414;
-  }
-
-  .panel figcaption {
-    font-size: 14px;
-    line-height: 1.5;
-    color: #5b5b5b;
-  }
-
   /* ---- How they're built: principles beside the handoff block, then the tests ---- */
   .built {
     padding: clamp(96px, 12vw, 160px) clamp(20px, 5vw, 48px) 0;
@@ -1427,11 +1204,5 @@ const handoff = HANDOFF.trimEnd()
     font-size: clamp(19px, 1.7vw, 22px);
     line-height: 1.55;
     max-width: 44ch;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .track .bar {
-      transition: none;
-    }
   }
 </style>

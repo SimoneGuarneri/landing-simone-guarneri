@@ -5,7 +5,7 @@ const readJson = <T>(file: string): T =>
   JSON.parse(readFileSync(new URL(`../../src/content/${file}`, import.meta.url), 'utf8')) as T;
 type FigureGroup = Record<string, { value: string | number; publish: boolean }>;
 const figures = readJson<Record<'dorotea' | 'quattro', { headline: FigureGroup; kpis: FigureGroup }>>('figures.json');
-const contacts = readJson<{ doroteaUrl: string; quattroUrl: string }>('contacts.json');
+const contacts = readJson<{ doroteaUrl: string; quattroUrl: string; casadataDemoUrl: string }>('contacts.json');
 /** Published values of a brand's headline figures or KPIs, in file order, as the page shows them. */
 const published = (brand: 'dorotea' | 'quattro', group: 'headline' | 'kpis') =>
   Object.values(figures[brand][group])
@@ -170,6 +170,30 @@ test('the AI tools card links to the str-skills page', async ({ page }) => {
   await link.click();
   await expect(page).toHaveURL(/\/str-skills\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+});
+
+test('the Casadata row has a button to its demo, in a new tab', async ({ page }) => {
+  await page.goto('./');
+  // The report fragment links to the demo too: this is the button under the text.
+  const link = page.locator(`#building .body a[href="${contacts.casadataDemoUrl}"]`);
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
+test('the AI tools row shows the score panel, its report link following the switch', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('#building [data-score]');
+  const open = panel.locator('[data-sc="open"]');
+  // Layout height, so the reveal's motion doesn't count.
+  const height = () => panel.evaluate((el) => (el as HTMLElement).offsetHeight);
+  await expect(open).toHaveAttribute('href', /\/str-skills\/blob\/main\/skills\/str-market-research\/examples\/synthetic-bologna\/report\.md$/);
+  await expect(open).toHaveAttribute('target', '_blank');
+  const before = await height();
+  await panel.getByRole('button', { name: 'Padova' }).click();
+  await expect(panel.locator('[data-sc="total"]')).toHaveText('80');
+  await expect(open).toHaveAttribute('href', /\/skills\/str-deal-analyzer\/examples\/synthetic-padova\/report\.md$/);
+  // Padova's verdict is the longer one: the panel was already sized for it.
+  expect(await height()).toBe(before);
 });
 
 test('str-skills score: the switch moves total, verdict and bars between the two examples', async ({ page }) => {
