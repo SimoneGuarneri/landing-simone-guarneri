@@ -520,7 +520,9 @@ const handoff = HANDOFF.trimEnd()
     margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(40px, 5vw, 72px);
+    /* The floor drops to 11vw below ~364px: at 40px "dell’investimento" alone is ~300px wide,
+       which overflowed a 320px screen by a pixel on Linux. */
+    font-size: clamp(min(40px, 11vw), 5vw, 72px);
     line-height: .95;
     letter-spacing: -.045em;
   }
